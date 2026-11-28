@@ -1,6 +1,20 @@
 # howho-bendi-Tool · 本地办公工具箱 v3.0.0
 
+[![Release](https://img.shields.io/github/v/release/howhowho/howho-bendi-Tool?label=release&color=ccf24d&labelColor=111)](https://github.com/howhowho/howho-bendi-Tool/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/howhowho/howho-bendi-Tool/total?color=1f5df2&labelColor=111)](https://github.com/howhowho/howho-bendi-Tool/releases)
+[![License](https://img.shields.io/badge/license-MIT-6d3af2?labelColor=111)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-171714?labelColor=111)](#)
+
 > 一个完全离线运行的桌面办公工具箱：格式转换、PDF、图像、音视频、文本、表格、文件整理，全部在本机完成，文件一个字节都不上传。
+
+## 下载
+
+**[⬇ howho-bendi-Tool-v3.0.0-setup.exe](https://github.com/howhowho/howho-bendi-Tool/releases/download/v3.0.0/howho-bendi-Tool-v3.0.0-setup.exe)**（239 MB，单文件安装包，内含整套运行时）
+
+- 双击安装 → 装到 `%LOCALAPPDATA%\Programs\本地办公工具箱`，**不需要管理员权限**，自动建快捷方式并注册卸载项
+- 首次运行若被 SmartScreen 拦截：点「更多信息 → 仍要运行」（未签名的自编译程序）
+- 校验值见 [SHA256SUMS.txt](https://github.com/howhowho/howho-bendi-Tool/releases/download/v3.0.0/SHA256SUMS.txt)，或 `certutil -hashfile … SHA256`
+- 静默安装 `setup.exe /S`；只解包 `setup.exe /extractonly /dir=D:\某目录`
 
 ![首页](screenshots/01-home-dark.png)
 
