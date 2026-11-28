@@ -1,0 +1,2557 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地办公工具箱</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/convert-center.css">
+<!-- 格式转换中心：新增样式，全部限定在 #fcRoot 内，不影响既有版块 -->
+<link rel="stylesheet" href="css/format-convert.css">
+<!-- 开发者工具：新增样式，限定在 #dtRoot 内 -->
+<link rel="stylesheet" href="css/dev-tools.css">
+<!-- 全局暗色主题：把 fc/dt/hx 三套变量同步到全局主题 -->
+<link rel="stylesheet" href="css/theme-dark.css">
+<!-- UI v3.0 外壳与设计令牌：必须最后加载，用于覆盖上面各套样式 -->
+<link rel="stylesheet" href="css/ui-v3.css">
+</head>
+<body>
+
+<div id="protoWarn" class="proto-warn" hidden>
+  当前是用「直接双击文件」的方式打开的，部分功能（PDF 转图片、页面管理、文件整理）会受限。请关闭本页，改用文件夹里的
+  <b>启动工具箱.bat</b> 打开，功能才完整。
+</div>
+
+<div class="app">
+
+  <!-- ==================== 左侧导航 ==================== -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <span class="sb-mark">箱</span>
+      <div class="sb-brand-txt">
+        <b>本地办公工具箱</b>
+        <span>Local Office Suite</span>
+      </div>
+    </div>
+
+    <button class="sb-search" id="sbSearch" type="button">
+      <span data-icon="search"></span><span>搜索工具 / 跳到…</span><kbd>Ctrl K</kbd>
+    </button>
+
+    <nav class="sb-nav" id="tabs">
+      <div class="sb-group">
+        <div class="sb-group-label"><span>总览</span><span>01</span></div>
+        <button data-icon="home" class="tab active" data-tab="home"><span class="tab-n">工具首页</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>转换</span><span>02</span></div>
+        <button data-icon="file-text" class="tab" data-tab="convert"><span class="tab-n">万能转换中心</span></button>
+        <button data-icon="repeat" class="tab" data-tab="format"><span class="tab-n">格式转换</span></button>
+        <button data-icon="image" class="tab" data-tab="img2pdf"><span class="tab-n">图片转 PDF</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>PDF</span><span>03</span></div>
+        <button data-icon="file" class="tab" data-tab="pdftools"><span class="tab-n">PDF 工具</span></button>
+        <button data-icon="layers" class="tab" data-tab="pdfpro"><span class="tab-n">PDF 进阶</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>图像</span><span>04</span></div>
+        <button data-icon="image" class="tab" data-tab="images"><span class="tab-n">图片处理</span></button>
+        <button data-icon="brush" class="tab" data-tab="imagepro"><span class="tab-n">图像增强</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>音视频</span><span>05</span></div>
+        <button data-icon="film" class="tab" data-tab="media"><span class="tab-n">媒体处理</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>文本与文档</span><span>06</span></div>
+        <button data-icon="book" class="tab" data-tab="doc"><span class="tab-n">文档工坊</span></button>
+        <button data-icon="type" class="tab" data-tab="text"><span class="tab-n">文本工具</span></button>
+        <button data-icon="qr" class="tab" data-tab="qrcode"><span class="tab-n">二维码</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>数据与开发</span><span>07</span></div>
+        <button data-icon="table" class="tab" data-tab="sheet"><span class="tab-n">表格数据</span></button>
+        <button data-icon="terminal" class="tab" data-tab="devtools"><span class="tab-n">开发者工具</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>文件与效率</span><span>08</span></div>
+        <button data-icon="folder" class="tab" data-tab="files"><span class="tab-n">文件管理</span></button>
+        <button data-icon="clock" class="tab" data-tab="efficiency"><span class="tab-n">效率助手</span></button>
+        <button data-icon="shuffle" class="tab" data-tab="random"><span class="tab-n">随机工具</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label"><span>系统</span><span>09</span></div>
+        <button data-icon="settings" class="tab" data-tab="settings"><span class="tab-n">设置</span></button>
+        <button data-icon="info" class="tab" data-tab="about"><span class="tab-n">关于</span></button>
+      </div>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-foot-row">
+        <button class="sb-mini" id="sbTheme" type="button" title="切换主题"><span data-icon="moon"></span><span>主题</span></button>
+        <button class="sb-mini" id="sbTray" type="button" title="最小化到托盘"><span data-icon="minus"></span><span>托盘</span></button>
+      </div>
+      <div class="sb-ver" id="sbVer">v3.0.0 · 本地运行</div>
+    </div>
+  </aside>
+
+  <!-- ==================== 主内容列 ==================== -->
+  <div class="main-col">
+
+    <header class="appbar">
+      <div class="crumb">
+        <span>工具箱</span><span class="sep">/</span><b id="crumbCur">工具首页</b>
+      </div>
+      <div class="appbar-spacer"></div>
+      <div class="appbar-actions">
+        <button class="ab-btn" id="abSearch" type="button" title="搜索工具（Ctrl K）"><span data-icon="search"></span><span>搜索</span></button>
+        <button class="ab-btn" id="abDownloads" type="button" title="打开下载文件夹"><span data-icon="download"></span><span>下载</span></button>
+        <button class="ab-btn" id="themeToggle" type="button" title="切换深色 / 浅色主题" aria-label="切换主题" data-icon="moon"></button>
+      </div>
+    </header>
+
+    <main>
+
+<!-- ==================== 首页 · 工具目录 ==================== -->
+﻿<!-- ==================== 工具首页 · 目录 ==================== -->
+<section class="panel active" id="panel-home">
+
+  <div class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">本地运行 · 断网可用 · 文件零上传</div>
+      <h2>把 <span class="grad">办公琐事</span><br>全部交给这台电脑</h2>
+      <p>转换、PDF、图像、音视频、文本、表格、文件整理 —— 全部在本机完成，不动原件、不联网、不收费。</p>
+      <div class="dir-search">
+        <span class="si" data-icon="search"></span>
+        <input type="text" id="dirSearch" placeholder="搜索工具，例如：合并、水印、OCR、CSV、二维码…" autocomplete="off">
+        <button class="clear" id="dirSearchClear" hidden title="清空搜索" type="button" data-icon="x"></button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <span class="hero-stat"><b id="homeToolCount">26</b> 个工具入口</span>
+      <span class="hero-stat"><b>100%</b> 本地处理</span>
+      <span class="hero-stat"><b>0</b> 上传 / 广告 / 收费</span>
+    </div>
+  </div>
+
+  <!-- 01 转换 -->
+  <div class="dir-cat" data-cat="convert">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="refresh-cw"></span>转换与导出</h3><span class="cnt">01 / 08 · 文档 / 图片 / 音视频互转</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="convert" data-keywords="转换 word pdf excel ocr 识别 文字版 万能 文档">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="file-text"></span><span class="dir-card-name">万能转换中心</span></span>
+        <span class="dir-card-desc">PDF 转 Word / 图片，扫描件 OCR 识别文字，批量转换与合并长图。</span>
+        <span class="dir-tags"><span class="chip">PDF→Word</span><span class="chip">OCR</span><span class="chip">批量</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="format" data-keywords="格式转换 图片 视频 互转 png jpg webp mp4 gif heic 音频">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="repeat"></span><span class="dir-card-name">格式转换</span></span>
+        <span class="dir-card-desc">图片 20 种格式、视频 12 种容器互转，本机 FFmpeg / ImageMagick 引擎。</span>
+        <span class="dir-tags"><span class="chip">20+ 格式</span><span class="chip">4K</span><span class="chip">HEIC</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="img2pdf" data-keywords="图片 转 pdf 合成 打印 扫描 A4 版式">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="image"></span><span class="dir-card-name">图片转 PDF</span></span>
+        <span class="dir-card-desc">多图按顺序合成 PDF，支持 A4 / Letter 版式、每页张数与页边距。</span>
+        <span class="dir-tags"><span class="chip">A4</span><span class="chip">多图</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="doc" data-keywords="文档 markdown word docx html 导出 排版 写作">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="book"></span><span class="dir-card-name">文档工坊</span></span>
+        <span class="dir-card-desc">Markdown 实时预览，一键导出 HTML / Word(.docx) / 纯文本。</span>
+        <span class="dir-tags"><span class="chip">Markdown</span><span class="chip">docx</span><span class="chip">HTML</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 02 PDF -->
+  <div class="dir-cat" data-cat="pdf">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="file"></span>PDF 处理</h3><span class="cnt">02 / 08 · 合并 / 拆分 / 水印 / 压缩 / 拼版</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="pdftools" data-sub="merge" data-keywords="pdf 合并 拆分 多个 分页">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="layers"></span><span class="dir-card-name">合并 · 拆分</span></span>
+        <span class="dir-card-desc">多个 PDF 合成一个，或按页拆开，页面内容完整保留。</span>
+        <span class="dir-tags"><span class="chip">合并</span><span class="chip">拆分</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="pdftools" data-sub="watermark" data-keywords="pdf 水印 页码 内部资料 平铺">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="droplet"></span><span class="dir-card-name">水印 · 页码</span></span>
+        <span class="dir-card-desc">批量加文字水印（平铺 / 居中），自定义页码格式与位置。</span>
+        <span class="dir-tags"><span class="chip">批量</span><span class="chip">页码</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="pdftools" data-sub="manage" data-keywords="pdf 页面管理 删页 旋转 调序 缩略图">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="list"></span><span class="dir-card-name">页面管理</span></span>
+        <span class="dir-card-desc">可视化缩略图：删页、旋转、调序，所见即所得。</span>
+        <span class="dir-tags"><span class="chip">删页</span><span class="chip">调序</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="pdftools" data-sub="compress" data-keywords="pdf 压缩 减小体积 转图片 提取文字 ocr">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="download"></span><span class="dir-card-name">压缩 · 转图 · 提取文字</span></span>
+        <span class="dir-card-desc">有损压缩减小体积；PDF 转图片；提取全文文字。</span>
+        <span class="dir-tags"><span class="chip">压缩</span><span class="chip">OCR</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="pdfpro" data-keywords="pdf 进阶 拼版 n合一 长页 小册子 骑马钉 空白页 夜间 元数据 书脊 markdown json">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="layers"></span><span class="dir-card-name">PDF 进阶</span></span>
+        <span class="dir-card-desc">16 个高阶工具：N 合一拼版、骑马钉小册子、去空白页、夜间模式、书脊计算。</span>
+        <span class="dir-tags"><span class="chip">拼版</span><span class="chip">小册子</span><span class="chip">夜间</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 03 图像 -->
+  <div class="dir-cat" data-cat="image">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="pencil"></span>图像处理</h3><span class="cnt">03 / 08 · 压缩 / 水印 / 拼图 / 裁剪 / 隐私</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="images" data-keywords="图片 压缩 水印 尺寸 质量 批量">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="minimize-2"></span><span class="dir-card-name">压缩 · 水印</span></span>
+        <span class="dir-card-desc">批量压缩改尺寸转格式，加文字水印（位置 / 字号 / 透明度可调）。</span>
+        <span class="dir-tags"><span class="chip">批量</span><span class="chip">水印</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="images" data-sub="img-collage" data-keywords="拼图 长图 横向 纵向 网格 间距">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="grid"></span><span class="dir-card-name">拼图</span></span>
+        <span class="dir-card-desc">横向 / 纵向长图拼接，网格拼图，间距圆角背景可调。</span>
+        <span class="dir-tags"><span class="chip">长图</span><span class="chip">网格</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="images" data-sub="img-grid9" data-keywords="九宫格 切图 朋友圈 行列">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="grid-3x3"></span><span class="dir-card-name">九宫格切图</span></span>
+        <span class="dir-card-desc">把一张图切成 3×3 九宫格发朋友圈，行列数可自定义。</span>
+        <span class="dir-tags"><span class="chip">朋友圈</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="images" data-sub="img-transform" data-keywords="裁剪 旋转 翻转 比例 头像 批量">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="crop"></span><span class="dir-card-name">裁剪 · 旋转</span></span>
+        <span class="dir-card-desc">按 1:1 / 16:9 等比例居中裁剪，旋转翻转，批量处理。</span>
+        <span class="dir-tags"><span class="chip">比例</span><span class="chip">批量</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="imagepro" data-keywords="exif 隐私 logo 水印 马赛克 打码 主色 取色 ico favicon base64 圆角">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="brush"></span><span class="dir-card-name">图像增强</span></span>
+        <span class="dir-card-desc">EXIF 查看与清除、Logo 水印、马赛克打码、主色提取、ICO 生成、Base64 互转。</span>
+        <span class="dir-tags"><span class="chip">EXIF</span><span class="chip">打码</span><span class="chip">ICO</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 04 音视频 -->
+  <div class="dir-cat" data-cat="media">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="film"></span>音视频</h3><span class="cnt">04 / 08 · 压缩 / 合并 / 音频提取</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="media" data-keywords="媒体 视频 压缩 合并 剪裁 音频 提取 转gif 水印 封面">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="film"></span><span class="dir-card-name">媒体处理</span></span>
+        <span class="dir-card-desc">视频压缩 / 合并 / 加水印 / 转 GIF / 抽帧封面，音频提取与转码。</span>
+        <span class="dir-tags"><span class="chip">FFmpeg</span><span class="chip">音频</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="format" data-keywords="视频 容器 mp4 mkv mov webm gif 转码">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="repeat"></span><span class="dir-card-name">视频容器转换</span></span>
+        <span class="dir-card-desc">MP4 / MKV / MOV / WEBM 等 12 种容器互转，音轨可选保留。</span>
+        <span class="dir-tags"><span class="chip">12 容器</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 05 文本与内容 -->
+  <div class="dir-cat" data-cat="text">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="type"></span>文本与内容</h3><span class="cnt">05 / 08 · 清洗 / 编码 / 二维码</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="text" data-keywords="文本 去重 排序 查找替换 base64 json 统计 大小写 正则">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="type"></span><span class="dir-card-name">文本工具</span></span>
+        <span class="dir-card-desc">去重排序、大小写、正则查找替换、Base64 / URL / JSON、内容提取与统计。</span>
+        <span class="dir-tags"><span class="chip">正则</span><span class="chip">编码</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="doc" data-keywords="markdown 写作 排版 导出 word html 文档">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="book"></span><span class="dir-card-name">文档工坊</span></span>
+        <span class="dir-card-desc">左边写 Markdown 右边即时预览，导出 HTML / Word / 纯文本。</span>
+        <span class="dir-tags"><span class="chip">Markdown</span><span class="chip">写作</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="qrcode" data-keywords="二维码 wifi 名片 网址 生成 短信 邮件">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="qr"></span><span class="dir-card-name">二维码生成</span></span>
+        <span class="dir-card-desc">文本、网址、WiFi、名片、短信、邮件，颜色尺寸可调。</span>
+        <span class="dir-tags"><span class="chip">WiFi</span><span class="chip">名片</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 06 数据与表格 -->
+  <div class="dir-cat" data-cat="data">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="table"></span>数据与表格</h3><span class="cnt">06 / 08 · CSV / Excel / JSON</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="sheet" data-keywords="csv excel xlsx 表格 导出 json markdown sql 汇总 统计 去重 合并">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="table"></span><span class="dir-card-name">表格数据</span></span>
+        <span class="dir-card-desc">CSV / TSV 表格编辑，导出 Excel(.xlsx) / JSON / Markdown / SQL，列汇总与去重。</span>
+        <span class="dir-tags"><span class="chip">CSV</span><span class="chip">xlsx</span><span class="chip">汇总</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="devtools" data-keywords="开发者 json 时间戳 uuid base58 正则 哈希 jwt cron 调试">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="terminal"></span><span class="dir-card-name">开发者工具</span></span>
+        <span class="dir-card-desc">JSON / YAML / XML / CSV 互转、时间戳、UUID、哈希、JWT、正则、Cron 等 20+ 小工具。</span>
+        <span class="dir-tags"><span class="chip">JSON</span><span class="chip">哈希</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 07 文件与效率 -->
+  <div class="dir-cat" data-cat="office">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="briefcase"></span>文件与效率</h3><span class="cnt">07 / 08 · 重命名 / 查重 / 校验 / 小工具</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="files" data-keywords="文件 重命名 批量 归档 重复 查找 空文件夹 校验 hash">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="folder"></span><span class="dir-card-name">文件管理</span></span>
+        <span class="dir-card-desc">批量重命名（预览+撤销）、按类型归档、重复文件查找。</span>
+        <span class="dir-tags"><span class="chip">重命名</span><span class="chip">查重</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="efficiency" data-keywords="密码 生成 强度 单位 换算 日期 计算 工作日 待办 便签 校验 md5 sha">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="clock"></span><span class="dir-card-name">效率助手</span></span>
+        <span class="dir-card-desc">密码生成与强度、单位换算、日期计算、待办便签、文件哈希校验。</span>
+        <span class="dir-tags"><span class="chip">密码</span><span class="chip">换算</span><span class="chip">便签</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="random" data-keywords="随机 点名 抽奖 分组 随机数 打乱">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="shuffle"></span><span class="dir-card-name">随机工具</span></span>
+        <span class="dir-card-desc">课堂点名、活动抽奖、随机分组、随机数生成。</span>
+        <span class="dir-tags"><span class="chip">点名</span><span class="chip">分组</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 08 系统 -->
+  <div class="dir-cat" data-cat="system">
+    <div class="dir-cat-head"><h3><span class="cat-ic" data-icon="settings"></span>系统</h3><span class="cnt">08 / 08 · 外观 / 托盘 / 转换 / 存储</span></div>
+    <div class="dir-grid">
+      <button class="dir-card" type="button" data-goto="settings" data-keywords="设置 主题 深色 托盘 自启 并发 临时目录 清理 快捷键 诊断">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="settings"></span><span class="dir-card-name">设置</span></span>
+        <span class="dir-card-desc">主题与强调色、关闭与托盘行为、开机自启、转换并发、存储清理、快捷键与诊断。</span>
+        <span class="dir-tags"><span class="chip">托盘</span><span class="chip">存储</span><span class="chip">诊断</span></span>
+      </button>
+      <button class="dir-card" type="button" data-goto="about" data-keywords="关于 帮助 许可 开源 隐私 版本">
+        <span class="dir-card-top"><span class="dir-icon" data-icon="info"></span><span class="dir-card-name">关于 · 开源组件</span></span>
+        <span class="dir-card-desc">隐私承诺、功能一览、内置开源组件与许可证信息。</span>
+        <span class="dir-tags"><span class="chip">隐私</span><span class="chip">许可</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="dir-empty" id="dirEmpty" hidden>没有匹配的工具，换个关键词试试～</div>
+</section>
+
+<!-- ==================== 万能转换中心（Halo 风格版块，由 js/convert-center.js 渲染） ==================== -->
+<section class="panel" id="panel-convert">
+  <div id="ccRoot"></div>
+</section>
+
+<!-- ==================== 格式转换中心（2.1 新增：图片/视频跨格式互转，由 js/format-convert.js 渲染） ==================== -->
+<section class="panel" id="panel-format">
+  <div id="fcRoot"></div>
+</section>
+
+<!-- ==================== 开发者工具（2.2 新增：20 个纯本地小工具，由 js/dev-tools-ui.js 渲染） ==================== -->
+<section class="panel" id="panel-devtools">
+  <div id="dtRoot" class="tp-root"></div>
+</section>
+
+<!-- ==================== 媒体处理（2.2 新增：FFmpeg / ImageMagick 操作型工具） ==================== -->
+<section class="panel" id="panel-media">
+  <div id="mtRoot" class="tp-root"></div>
+</section>
+
+
+<!-- ==================== PDF 进阶（融合自 PDFCraft，15 个工具） ==================== -->
+<section class="panel" id="panel-pdfpro">
+  <div class="subtabs" id="pdfproSubtabs">
+    <button class="subtab active" data-sub="pp-organize">页面整理</button>
+    <button class="subtab" data-sub="pp-extract">内容提取</button>
+    <button class="subtab" data-sub="pp-convert">转换增强</button>
+    <button class="subtab" data-sub="pp-info">信息与修复</button>
+  </div>
+
+  <!-- 页面整理 -->
+  <div class="subpanel active" id="sub-pp-organize">
+    <div class="grid2">
+
+      <div class="card" data-tool="reverse">
+        <h3>反转页面顺序</h3>
+        <p class="muted">把整个 PDF 的页面从最后一页翻到第一页（矢量无损）。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF（可多个）</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">开始反转</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="alternate" data-multiple="1">
+        <h3>交替合并（正反面扫描）</h3>
+        <p class="muted">一次选择两个 PDF：<b>先选正面扫描、再选背面扫描</b>（按选择顺序），按页交错合并成一份完整文档。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择【正面】和【背面】两个 PDF</div></div>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">开始交替合并</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="mergeSingle">
+        <h3>合并为单页（长页）</h3>
+        <p class="muted">把所有页面首尾拼接成一整张可滚动的长页，适合手机阅读；矢量无损，超长自动分卷。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">生成长页</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="nUp">
+        <h3>N 合一拼版（打印省纸）</h3>
+        <p class="muted">每张纸打印 2/4/6/9 个页面，矢量无损缩放居中。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <div class="field mt8"><label>拼版规格</label>
+          <select data-opt="per">
+            <option value="2">2 合 1（横向）</option>
+            <option value="4" selected>4 合 1（2×2）</option>
+            <option value="6">6 合 1（3×2）</option>
+            <option value="9">9 合 1（3×3）</option>
+          </select>
+        </div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">开始拼版</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="addBlank">
+        <h3>添加空白页</h3>
+        <p class="muted">在末尾、每一页之后或指定页之后插入空白页（尺寸同第 1 页）。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <div class="field mt8"><label>插入位置</label>
+          <select data-opt="mode" id="ppBlankMode">
+            <option value="end" selected>文档末尾</option>
+            <option value="after">指定页之后</option>
+            <option value="afterEach">每一页之后</option>
+          </select>
+        </div>
+        <div class="field" id="ppBlankPageWrap" hidden><label>插在第几页之后</label><input type="number" data-opt="page" value="1" min="0"></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">插入空白页</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="removeBlank">
+        <h3>删除空白页</h3>
+        <p class="muted">渲染检测空白页，再按原矢量重建文件（剩余页面保持原有清晰度）。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">检测并删除</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="booklet" style="grid-column:1/-1">
+        <h3>小册子拼版（骑马钉）</h3>
+        <p class="muted">自动按骑马钉顺序重排并两两拼到横向 A4，打印对折装订即成小册子；页数自动补足到 4 的倍数。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">生成小册子</button>
+        <div class="pp-out mt8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容提取 -->
+  <div class="subpanel" id="sub-pp-extract">
+    <div class="grid2">
+      <div class="card" data-tool="extractImages" data-multiple="1">
+        <h3>提取图片</h3>
+        <p class="muted">提取 PDF 内嵌图片（自动过滤 60px 以下小装饰图），打包 zip 下载。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF（可多个）</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">提取图片</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="toMarkdown" data-multiple="1">
+        <h3>PDF 转 Markdown</h3>
+        <p class="muted">按字号层级识别标题 / 列表 / 段落，输出 GitHub 风格 Markdown。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF（可多个）</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">转换为 Markdown</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="toJson" data-multiple="1">
+        <h3>PDF 转 JSON</h3>
+        <p class="muted">导出结构化数据：每页尺寸 + 逐行文本（含坐标与字号），供程序处理。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF（可多个）</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">导出 JSON</button>
+        <div class="pp-out mt8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 转换增强 -->
+  <div class="subpanel" id="sub-pp-convert">
+    <div class="grid2">
+      <div class="card" data-tool="rasterize">
+        <h3>光栅化 PDF</h3>
+        <p class="muted">页面转成指定 DPI 图像并重建 PDF（相当于字体转轮廓，任何设备显示一致）。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <div class="grid2 tight mt8">
+          <div class="field"><label>DPI</label>
+            <select data-opt="dpi">
+              <option value="96">96（小文件）</option>
+              <option value="150" selected>150（推荐）</option>
+              <option value="200">200（高清）</option>
+              <option value="300">300（印刷）</option>
+            </select>
+          </div>
+          <div class="field"><label>图像格式</label>
+            <select data-opt="fmt">
+              <option value="png" selected>PNG（无损）</option>
+              <option value="jpeg">JPEG（更小）</option>
+            </select>
+          </div>
+        </div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">开始光栅化</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="invert">
+        <h3>反转颜色（夜间模式）</h3>
+        <p class="muted">白底黑字 → 黑底白字，晚间阅读不刺眼。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <div class="field mt8"><label>渲染 DPI</label>
+          <select data-opt="dpi">
+            <option value="120">120（快）</option>
+            <option value="150" selected>150（推荐）</option>
+            <option value="200">200（清晰）</option>
+          </select>
+        </div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">生成夜间模式</button>
+        <div class="pp-out mt8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 信息与修复 -->
+  <div class="subpanel" id="sub-pp-info">
+    <div class="grid2">
+      <div class="card" data-tool="removeAnnots">
+        <h3>删除注释</h3>
+        <p class="muted">移除全部批注、高亮、便签与图形标记（不影响正文内容）。</p>
+        <div class="drop"><input type="file" accept="application/pdf" multiple hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF（可多个）</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">删除全部注释</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="metadata">
+        <h3>元数据查看 · 编辑 · 清除</h3>
+        <p class="muted">查看或改写标题 / 作者 / 主题 / 关键词；一键清除全部痕迹。不填写 = 保持原值。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="field mt8"><label>标题</label><input type="text" data-opt="title" placeholder="留空 = 不修改"></div>
+        <div class="grid2 tight">
+          <div class="field"><label>作者</label><input type="text" data-opt="author" placeholder="留空 = 不修改"></div>
+          <div class="field"><label>主题</label><input type="text" data-opt="subject" placeholder="留空 = 不修改"></div>
+        </div>
+        <div class="field"><label>关键词（逗号分隔）</label><input type="text" data-opt="keywords" placeholder="留空 = 不修改"></div>
+        <div class="pp-prog"></div>
+        <div class="row">
+          <button class="primary run">保存修改</button>
+          <button class="run" data-clear="1">清除全部元数据</button>
+        </div>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="pageDims">
+        <h3>页面尺寸分析</h3>
+        <p class="muted">列出每一页的 pt / mm 尺寸与横竖方向，检查混合纸张规格。</p>
+        <div class="drop"><input type="file" accept="application/pdf" hidden><div class="drop-icon"></div><div>点击选择或拖入 PDF</div></div>
+        <ul class="filelist pp-list"></ul>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">分析页面尺寸</button>
+        <div class="pp-out mt8"></div>
+      </div>
+
+      <div class="card" data-tool="spine">
+        <h3>书脊厚度计算与生成</h3>
+        <p class="muted">按页数与纸张克重计算胶装书脊厚度，一键生成带竖排书名的书脊 PDF。</p>
+        <div class="grid2 tight mt8">
+          <div class="field"><label>总页数</label><input type="number" data-opt="pages" value="300" min="1"></div>
+          <div class="field"><label>纸张</label>
+            <select data-opt="thick">
+              <option value="0.073">60g 双胶（0.073mm/张）</option>
+              <option value="0.086" selected>70g 双胶（0.086mm/张）</option>
+              <option value="0.098">80g 双胶（0.098mm/张）</option>
+              <option value="0.122">100g 铜版（0.122mm/张）</option>
+              <option value="0.155">128g 铜版（0.155mm/张）</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field"><label>书名（竖排）</label><input type="text" data-opt="title" value=""></div>
+          <div class="field"><label>作者 / 出版社</label><input type="text" data-opt="author" value=""></div>
+        </div>
+        <div class="field"><label>书高（mm，100-320）</label><input type="number" data-opt="height" value="210"></div>
+        <div class="pp-prog"></div>
+        <button class="primary block mt8 run">计算并生成书脊</button>
+        <div class="pp-out mt8"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 图片处理 ==================== -->
+<section class="panel" id="panel-images">
+  <div class="subtabs" id="imgSubtabs">
+    <button class="subtab active" data-sub="img-basic">压缩 · 水印</button>
+    <button class="subtab" data-sub="img-collage">拼图</button>
+    <button class="subtab" data-sub="img-grid9">九宫格切图</button>
+    <button class="subtab" data-sub="img-transform">裁剪 · 旋转</button>
+  </div>
+
+  <!-- 压缩水印 -->
+  <div class="subpanel active" id="sub-img-basic">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span> 选择图片</h3>
+        <div class="drop" id="imgDrop">
+          <input type="file" id="imgInput" accept="image/*" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把图片拖到这里</div>
+          <div class="muted">支持 JPG / PNG / WebP / GIF / BMP，可一次选多张</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="imgCount">已选 0 张</span>
+          <button class="ghost" id="imgClear">清空</button>
+        </div>
+        <div class="thumbs" id="imgThumbs"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="step">2</span> 处理设置</h3>
+        <div class="field">
+          <label>输出格式</label>
+          <select id="imgFormat">
+            <option value="keep">保持原格式</option>
+            <option value="image/jpeg">JPEG（体积小，通用）</option>
+            <option value="image/png">PNG（支持透明）</option>
+            <option value="image/webp">WebP（体积最小）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>压缩质量 <span class="muted" id="imgQualityVal">85%</span></label>
+          <input type="range" id="imgQuality" min="0.1" max="1" step="0.05" value="0.85">
+          <div class="muted">仅对 JPEG / WebP 生效，数值越低体积越小</div>
+        </div>
+        <div class="field">
+          <label>尺寸调整</label>
+          <select id="imgResizeMode">
+            <option value="none">不改变尺寸</option>
+            <option value="width">按宽度缩放</option>
+            <option value="height">按高度缩放</option>
+            <option value="longest">限制最长边</option>
+            <option value="percent">按百分比缩放</option>
+          </select>
+        </div>
+        <div class="field" id="imgResizeValWrap" hidden>
+          <label id="imgResizeValLabel">数值</label>
+          <input type="number" id="imgResizeVal" value="1920" min="1">
+        </div>
+
+        <hr class="sep">
+        <h4>文字水印（可留空）</h4>
+        <div class="field">
+          <label>水印文字</label>
+          <input type="text" id="wmText" placeholder="例如：仅供XX学校内部使用">
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>位置</label>
+            <select id="wmPos">
+              <option value="none">不加</option>
+              <option value="br" selected>右下角</option>
+              <option value="bl">左下角</option>
+              <option value="tr">右上角</option>
+              <option value="tl">左上角</option>
+              <option value="center">正中间</option>
+              <option value="tile">平铺整张</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>字号（占短边 %）</label>
+            <input type="number" id="wmSize" value="5" min="1" max="50" step="0.5">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>透明度 <span class="muted" id="wmOpacityVal">30%</span></label>
+            <input type="range" id="wmOpacity" min="0.05" max="1" step="0.05" value="0.3">
+          </div>
+          <div class="field">
+            <label>颜色</label>
+            <input type="color" id="wmColor" value="#ff3b30">
+          </div>
+        </div>
+
+        <button class="primary block mt12" id="imgRun">开始处理</button>
+        <div class="muted mt8">处理结果会打包成 zip 下载，原文件不会被改动。</div>
+      </div>
+    </div>
+
+    <div class="card mt16">
+      <h3><span class="step">3</span> 结果</h3>
+      <div id="imgResult" class="muted">还没有开始处理。</div>
+    </div>
+  </div>
+
+  <!-- 拼图 -->
+  <div class="subpanel" id="sub-img-collage">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span> 选择图片（按列表顺序拼接）</h3>
+        <div class="drop" id="clgDrop">
+          <input type="file" id="clgInput" accept="image/*" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把图片拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="clgCount">已选 0 张</span>
+          <button class="ghost" id="clgClear">清空</button>
+        </div>
+        <ul class="filelist" id="clgList"></ul>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span> 拼接设置</h3>
+        <div class="field">
+          <label>拼接方式</label>
+          <select id="clgMode">
+            <option value="v">垂直长图（上下拼接）</option>
+            <option value="h">水平长图（左右拼接）</option>
+            <option value="grid">网格拼图</option>
+          </select>
+        </div>
+        <div class="field" id="clgColsWrap" hidden>
+          <label>每行列数</label>
+          <select id="clgCols">
+            <option value="2">2 列</option>
+            <option value="3" selected>3 列</option>
+            <option value="4">4 列</option>
+            <option value="5">5 列</option>
+          </select>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>间距（像素）</label>
+            <input type="number" id="clgGap" value="8" min="0" max="200">
+          </div>
+          <div class="field">
+            <label>外边距（像素）</label>
+            <input type="number" id="clgPad" value="8" min="0" max="300">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>统一尺寸（像素，0=自动）</label>
+            <input type="number" id="clgWidth" value="1200" min="0">
+          </div>
+          <div class="field">
+            <label>圆角（像素）</label>
+            <input type="number" id="clgRadius" value="0" min="0" max="200">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>背景色</label>
+            <input type="color" id="clgBg" value="#ffffff">
+          </div>
+          <div class="field">
+            <label>输出格式</label>
+            <select id="clgFormat">
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary block mt12" id="clgRun">生成拼图</button>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3><span class="step">3</span> 预览与下载</h3>
+      <div id="clgOut" class="muted">还没有生成。</div>
+    </div>
+  </div>
+
+  <!-- 九宫格 -->
+  <div class="subpanel" id="sub-img-grid9">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span> 选择 1 张图片</h3>
+        <div class="drop" id="g9Drop">
+          <input type="file" id="g9Input" accept="image/*" hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把图片拖到这里</div>
+          <div class="muted">适合把一张长图切成九宫格发朋友圈</div>
+        </div>
+        <div class="muted mt12" id="g9Info">尚未选择文件</div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span> 切图设置</h3>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>横向切几刀</label>
+            <input type="number" id="g9Cols" value="3" min="1" max="10">
+          </div>
+          <div class="field">
+            <label>纵向切几刀</label>
+            <input type="number" id="g9Rows" value="3" min="1" max="10">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>块间距（像素）</label>
+            <input type="number" id="g9Gap" value="0" min="0" max="100">
+          </div>
+          <div class="field">
+            <label>输出格式</label>
+            <select id="g9Format">
+              <option value="image/png">PNG</option>
+              <option value="image/jpeg">JPEG</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary block mt12" id="g9Run">开始切图</button>
+        <div class="muted mt8">结果打包成 zip 下载，文件按 行-列 顺序命名。</div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3><span class="step">3</span> 预览</h3>
+      <div id="g9Out" class="muted">还没有切图。</div>
+    </div>
+  </div>
+
+  <!-- 裁剪旋转 -->
+  <div class="subpanel" id="sub-img-transform">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span> 选择图片</h3>
+        <div class="drop" id="trDrop">
+          <input type="file" id="trInput" accept="image/*" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把图片拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="trCount">已选 0 张</span>
+          <button class="ghost" id="trClear">清空</button>
+        </div>
+        <div class="thumbs" id="trThumbs"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span> 处理设置</h3>
+        <div class="field">
+          <label>居中裁剪比例</label>
+          <select id="trRatio">
+            <option value="none">不裁剪</option>
+            <option value="1:1">1 : 1（正方形）</option>
+            <option value="4:3">4 : 3（横向）</option>
+            <option value="3:4">3 : 4（竖向）</option>
+            <option value="16:9">16 : 9（宽屏）</option>
+            <option value="9:16">9 : 16（竖屏）</option>
+            <option value="3:2">3 : 2（照片）</option>
+            <option value="2:3">2 : 3（照片竖）</option>
+          </select>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>旋转</label>
+            <select id="trRotate">
+              <option value="0">不旋转</option>
+              <option value="90">顺时针 90°</option>
+              <option value="180">180°</option>
+              <option value="270">逆时针 90°</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>翻转</label>
+            <select id="trFlip">
+              <option value="none">不翻转</option>
+              <option value="h">水平翻转</option>
+              <option value="v">垂直翻转</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>输出格式</label>
+            <select id="trFormat">
+              <option value="keep">保持原格式</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>质量 <span class="muted" id="trQualityVal">90%</span></label>
+            <input type="range" id="trQuality" min="0.1" max="1" step="0.05" value="0.9">
+          </div>
+        </div>
+        <button class="primary block mt12" id="trRun">开始处理</button>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3><span class="step">3</span> 结果</h3>
+      <div id="trOut" class="muted">还没有开始处理。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 图片转 PDF ==================== -->
+<section class="panel" id="panel-img2pdf">
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="step">1</span> 选择图片（按列表顺序合成）</h3>
+      <div class="drop" id="i2pDrop">
+        <input type="file" id="i2pInput" accept="image/*" multiple hidden>
+        <div class="drop-icon">＋</div>
+        <div>点击选择，或把图片拖到这里</div>
+        <div class="muted">列表顺序 = PDF 页顺序，可用上下按钮调整</div>
+      </div>
+      <div class="row space-between mt12">
+        <span class="muted" id="i2pCount">已选 0 张</span>
+        <button class="ghost" id="i2pClear">清空</button>
+      </div>
+      <ul class="filelist" id="i2pList"></ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="step">2</span> 页面设置</h3>
+      <div class="field">
+        <label>纸张大小</label>
+        <select id="i2pSize">
+          <option value="fit">跟随图片尺寸（推荐）</option>
+          <option value="a4">A4 纵向</option>
+          <option value="a4l">A4 横向</option>
+          <option value="letter">Letter 纵向</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>页边距（毫米）</label>
+        <input type="number" id="i2pMargin" value="0" min="0" max="50">
+      </div>
+      <div class="field">
+        <label>每页图片数</label>
+        <select id="i2pPerPage">
+          <option value="1">每页 1 张</option>
+          <option value="2">每页 2 张（上下）</option>
+          <option value="4">每页 4 张（2×2）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>输出文件名</label>
+        <input type="text" id="i2pName" value="合并文档">
+      </div>
+      <button class="primary block mt12" id="i2pRun">生成 PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PDF 工具 ==================== -->
+<section class="panel" id="panel-pdftools">
+  <div class="subtabs" id="pdfSubtabs">
+    <button class="subtab active" data-sub="merge">合并</button>
+    <button class="subtab" data-sub="split">拆分</button>
+    <button class="subtab" data-sub="watermark">加水印</button>
+    <button class="subtab" data-sub="pagenum">加页码</button>
+    <button class="subtab" data-sub="manage">页面管理</button>
+    <button class="subtab" data-sub="compress">压缩</button>
+    <button class="subtab" data-sub="toimg">转图片</button>
+    <button class="subtab" data-sub="extract">提取文字</button>
+  </div>
+
+  <!-- 合并 -->
+  <div class="subpanel active" id="sub-merge">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（按列表顺序合并）</h3>
+        <div class="drop" id="mrgDrop">
+          <input type="file" id="mrgInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="mrgCount">已选 0 个</span>
+          <button class="ghost" id="mrgClear">清空</button>
+        </div>
+        <ul class="filelist" id="mrgList"></ul>
+      </div>
+      <div class="card">
+        <h3>输出</h3>
+        <div class="field">
+          <label>文件名</label>
+          <input type="text" id="mrgName" value="合并结果">
+        </div>
+        <div class="muted">合并后原书签会丢失，页面内容完整保留。</div>
+        <button class="primary block mt12" id="mrgRun">开始合并</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拆分 -->
+  <div class="subpanel" id="sub-split">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 1 个 PDF</h3>
+        <div class="drop" id="splDrop">
+          <input type="file" id="splInput" accept="application/pdf" hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="muted mt12" id="splInfo">尚未选择文件</div>
+      </div>
+      <div class="card">
+        <h3>拆分方式</h3>
+        <div class="field">
+          <label>模式</label>
+          <select id="splMode">
+            <option value="each">每页拆成一个 PDF</option>
+            <option value="range">按页范围拆成几个 PDF</option>
+          </select>
+        </div>
+        <div class="field" id="splRangeWrap" hidden>
+          <label>页范围（逗号分隔，例：1-3,5,7-9）</label>
+          <input type="text" id="splRange" placeholder="1-3,5,7-9">
+        </div>
+        <button class="primary block mt12" id="splRun">开始拆分</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加水印 -->
+  <div class="subpanel" id="sub-watermark">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（可多选，批量处理）</h3>
+        <div class="drop" id="wmDrop">
+          <input type="file" id="wmInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="wmCount">已选 0 个</span>
+          <button class="ghost" id="wmClear">清空</button>
+        </div>
+        <ul class="filelist" id="wmList"></ul>
+      </div>
+      <div class="card">
+        <h3>水印设置</h3>
+        <div class="field">
+          <label>水印文字</label>
+          <input type="text" id="pwText" value="内部资料 请勿外传">
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>布局</label>
+            <select id="pwPos">
+              <option value="center">正中间</option>
+              <option value="tile">平铺整页</option>
+              <option value="br">右下角</option>
+              <option value="bl">左下角</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>字号（占页宽 %）</label>
+            <input type="number" id="pwSize" value="8" min="1" max="60" step="0.5">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>透明度 <span class="muted" id="pwOpacityVal">15%</span></label>
+            <input type="range" id="pwOpacity" min="0.03" max="1" step="0.01" value="0.15">
+          </div>
+          <div class="field">
+            <label>颜色</label>
+            <input type="color" id="pwColor" value="#888888">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>旋转角度</label>
+            <select id="pwRotate">
+              <option value="0">不旋转</option>
+              <option value="30">30°</option>
+              <option value="45">45°</option>
+              <option value="-45">-45°</option>
+              <option value="90">90°</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>页码范围（留空=全部）</label>
+            <input type="text" id="pwPages" placeholder="如 1-5,8">
+          </div>
+        </div>
+        <button class="primary block mt12" id="pwRun">添加水印</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加页码 -->
+  <div class="subpanel" id="sub-pagenum">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（可多选）</h3>
+        <div class="drop" id="pnDrop">
+          <input type="file" id="pnInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="pnCount">已选 0 个</span>
+          <button class="ghost" id="pnClear">清空</button>
+        </div>
+        <ul class="filelist" id="pnList"></ul>
+      </div>
+      <div class="card">
+        <h3>页码设置</h3>
+        <div class="field">
+          <label>文字格式</label>
+          <input type="text" id="pnTpl" value="第 {p} 页 / 共 {n} 页">
+          <div class="muted">{p} = 当前页码，{n} = 总页数</div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>位置</label>
+            <select id="pnPos">
+              <option value="bc" selected>底部居中</option>
+              <option value="br">底部右侧</option>
+              <option value="bl">底部左侧</option>
+              <option value="tc">顶部居中</option>
+              <option value="tr">顶部右侧</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>字号（占页宽 %）</label>
+            <input type="number" id="pnSize" value="3" min="0.5" max="20" step="0.5">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>距边缘（毫米）</label>
+            <input type="number" id="pnMargin" value="10" min="0" max="60">
+          </div>
+          <div class="field">
+            <label>颜色</label>
+            <input type="color" id="pnColor" value="#333333">
+          </div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field">
+            <label>起始页码</label>
+            <input type="number" id="pnStart" value="1" min="1">
+          </div>
+          <div class="field">
+            <label>页码范围（留空=全部）</label>
+            <input type="text" id="pnPages" placeholder="如 2-10">
+          </div>
+        </div>
+        <button class="primary block mt12" id="pnRun">添加页码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页面管理 -->
+  <div class="subpanel" id="sub-manage">
+    <div class="card">
+      <h3>选择 1 个 PDF</h3>
+      <div class="drop" id="mgDrop">
+        <input type="file" id="mgInput" accept="application/pdf" hidden>
+        <div class="drop-icon">＋</div>
+        <div>点击选择，或把 PDF 拖到这里</div>
+      </div>
+      <div class="muted mt12" id="mgInfo">尚未选择文件</div>
+    </div>
+    <div class="card mt16">
+      <div class="row space-between">
+        <h3>页面列表 <span class="muted" id="mgStat"></span></h3>
+        <div class="row">
+          <button class="ghost" id="mgReset">重置</button>
+          <button class="primary" id="mgRun" disabled>生成新 PDF</button>
+        </div>
+      </div>
+      <div class="muted mt8">点页面上的按钮：左旋 / 右旋 / 删除 / 前移 / 后移。删除后再点一次可恢复。</div>
+      <div class="pagegrid" id="mgGrid"></div>
+    </div>
+  </div>
+
+  <!-- 压缩 -->
+  <div class="subpanel" id="sub-compress">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（可多选）</h3>
+        <div class="drop" id="cpDrop">
+          <input type="file" id="cpInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="cpCount">已选 0 个</span>
+          <button class="ghost" id="cpClear">清空</button>
+        </div>
+        <ul class="filelist" id="cpList"></ul>
+      </div>
+      <div class="card">
+        <h3>压缩设置</h3>
+        <div class="field">
+          <label>清晰度</label>
+          <select id="cpScale">
+            <option value="1">网页浏览（最小体积）</option>
+            <option value="1.5" selected>普通阅读（推荐）</option>
+            <option value="2">打印清晰（体积较大）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>图片质量 <span class="muted" id="cpQualityVal">70%</span></label>
+          <input type="range" id="cpQuality" min="0.3" max="0.95" step="0.05" value="0.7">
+        </div>
+        <label class="check"><input type="checkbox" id="cpGray"> 转为灰度（体积更小）</label>
+        <button class="primary block mt12" id="cpRun">开始压缩</button>
+        <div class="muted mt8">
+          原理：把每页重新渲染成图片再合成 PDF。对扫描件、图片型 PDF 效果明显；
+          纯文字 PDF 压缩后文字会变成图片、无法再选中，请按需使用。
+        </div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3>压缩结果</h3>
+      <div id="cpOut" class="muted">还没有开始压缩。</div>
+    </div>
+  </div>
+
+  <!-- 转图片 -->
+  <div class="subpanel" id="sub-toimg">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（可多选）</h3>
+        <div class="drop" id="t2iDrop">
+          <input type="file" id="t2iInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="t2iCount">已选 0 个</span>
+          <button class="ghost" id="t2iClear">清空</button>
+        </div>
+        <ul class="filelist" id="t2iList"></ul>
+      </div>
+      <div class="card">
+        <h3>输出设置</h3>
+        <div class="field">
+          <label>清晰度</label>
+          <select id="t2iScale">
+            <option value="1">标准（1×）</option>
+            <option value="2" selected>清晰（2×）</option>
+            <option value="3">超清（3×，较慢）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>图片格式</label>
+          <select id="t2iFormat">
+            <option value="image/png">PNG（无损）</option>
+            <option value="image/jpeg">JPEG（体积小）</option>
+          </select>
+        </div>
+        <button class="primary block mt12" id="t2iRun">开始转换</button>
+        <div class="muted mt8">页数多时请耐心等待，结果会打包成 zip。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提取文字 -->
+  <div class="subpanel" id="sub-extract">
+    <div class="grid2">
+      <div class="card">
+        <h3>选择 PDF（可多选）</h3>
+        <div class="drop" id="exDrop">
+          <input type="file" id="exInput" accept="application/pdf" multiple hidden>
+          <div class="drop-icon">＋</div>
+          <div>点击选择，或把 PDF 拖到这里</div>
+        </div>
+        <div class="row space-between mt12">
+          <span class="muted" id="exCount">已选 0 个</span>
+          <button class="ghost" id="exClear">清空</button>
+        </div>
+        <ul class="filelist" id="exList"></ul>
+      </div>
+      <div class="card">
+        <h3>提取设置</h3>
+        <div class="field">
+          <label>输出格式</label>
+          <select id="exFormat">
+            <option value="txt">纯文本 .txt</option>
+            <option value="md">Markdown .md（带分页标题）</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="exKeepPage" checked> 保留分页标记</label>
+        <label class="check"><input type="checkbox" id="exTrim"> 压缩多余空白</label>
+        <button class="primary block mt12" id="exRun">开始提取</button>
+        <div class="muted mt8">
+          只提取 PDF 里的文字层。扫描件（图片型 PDF）没有文字层，提取结果会是空的，
+          这种情况请改用「转图片」。
+        </div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3>提取预览</h3>
+      <div id="exOut" class="muted">还没有开始提取。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 文本工具 ==================== -->
+<section class="panel" id="panel-text">
+  <div class="card">
+    <h3>文本处理</h3>
+    <div class="grid2">
+      <div>
+        <div class="field">
+          <label>输入</label>
+          <textarea id="txtIn" rows="14" placeholder="把要处理的文本粘贴到这里…"></textarea>
+        </div>
+        <div class="row">
+          <button class="ghost" id="txtLoad">从文件载入</button>
+          <input type="file" id="txtFile" accept=".txt,.md,.csv,.json,.log,.xml,.html" hidden>
+          <button class="ghost" id="txtClear">清空</button>
+          <span class="muted" id="txtStatIn"></span>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>输出 <span class="muted" id="txtStatOut"></span></label>
+          <textarea id="txtOut" rows="14" placeholder="处理结果会显示在这里…"></textarea>
+        </div>
+        <div class="row">
+          <button class="ghost" id="txtCopy">复制结果</button>
+          <button class="ghost" id="txtDownload">下载 txt</button>
+          <button class="ghost" id="txtBack">结果写回输入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2 mt16">
+    <div class="card">
+      <h3>行处理</h3>
+      <div class="btnrow">
+        <button data-act="dedupe">去除重复行</button>
+        <button data-act="dropEmpty">去掉空行</button>
+        <button data-act="trimLines">去首尾空格</button>
+        <button data-act="squeeze">合并多余空格</button>
+        <button data-act="number">加行号</button>
+        <button data-act="unNumber">去行号</button>
+        <button data-act="reverse">行序倒转</button>
+        <button data-act="shuffle">随机打乱</button>
+      </div>
+
+      <h4>排序</h4>
+      <div class="btnrow">
+        <button data-act="sortAsc">升序 A→Z</button>
+        <button data-act="sortDesc">降序 Z→A</button>
+        <button data-act="sortLen">按长度排序</button>
+        <button data-act="sortNum">按数字大小</button>
+      </div>
+
+      <h4>大小写与标点</h4>
+      <div class="btnrow">
+        <button data-act="upper">全部大写</button>
+        <button data-act="lower">全部小写</button>
+        <button data-act="capFirst">首字母大写</button>
+        <button data-act="capWord">每词首字母大写</button>
+        <button data-act="cnPunct">中文标点转英文</button>
+        <button data-act="enPunct">英文标点转中文</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>查找替换</h3>
+      <div class="grid2 tight">
+        <div class="field"><label>查找</label><input type="text" id="rpFind"></div>
+        <div class="field"><label>替换为</label><input type="text" id="rpRepl"></div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="rpRegex"> 使用正则表达式</label>
+        <label class="check"><input type="checkbox" id="rpCase" checked> 区分大小写</label>
+        <button class="primary" data-act="replace">替换</button>
+      </div>
+      <div class="muted mt8">正则替换里可用 $1 $2 引用分组，例如把 <code>(\d+)</code> 换成 <code>[$1]</code>。</div>
+
+      <h4>编码与格式</h4>
+      <div class="btnrow">
+        <button data-act="b64enc">Base64 编码</button>
+        <button data-act="b64dec">Base64 解码</button>
+        <button data-act="urlenc">URL 编码</button>
+        <button data-act="urldec">URL 解码</button>
+        <button data-act="jsonFmt">JSON 格式化</button>
+        <button data-act="jsonMin">JSON 压缩</button>
+        <button data-act="escape">Unicode 转义</button>
+        <button data-act="unescape">Unicode 还原</button>
+      </div>
+
+      <h4>提取内容</h4>
+      <div class="btnrow">
+        <button data-act="pickEmail">提取邮箱</button>
+        <button data-act="pickUrl">提取网址</button>
+        <button data-act="pickPhone">提取手机号</button>
+        <button data-act="pickNum">提取数字</button>
+      </div>
+
+      <h4>统计</h4>
+      <div id="txtStats" class="muted">点「统计」查看字符数、行数、中文字数等。</div>
+      <div class="row mt8">
+        <input type="text" id="txtPrefix" placeholder="前缀内容" style="max-width:180px">
+        <button data-act="linePrefix">每行加前缀</button>
+        <button class="primary" data-act="stats">统计</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 二维码 ==================== -->
+<section class="panel" id="panel-qrcode">
+  <div class="grid2">
+    <div class="card">
+      <h3>内容</h3>
+      <div class="field">
+        <label>快捷类型</label>
+        <select id="qrType">
+          <option value="text">纯文本 / 网址</option>
+          <option value="wifi">WiFi 连接（扫码连网）</option>
+          <option value="vcard">联系人名片</option>
+          <option value="sms">短信</option>
+          <option value="tel">拨打电话</option>
+          <option value="mail">发送邮件</option>
+        </select>
+      </div>
+
+      <div id="qrTextWrap" class="field">
+        <label>文本内容</label>
+        <textarea id="qrText" rows="5" placeholder="输入网址或任意文字…">https://www.example.com</textarea>
+      </div>
+
+      <div id="qrWifiWrap" hidden>
+        <div class="grid2 tight">
+          <div class="field"><label>WiFi 名称（SSID）</label><input type="text" id="qrSsid" placeholder="MyWiFi"></div>
+          <div class="field"><label>密码</label><input type="text" id="qrPass" placeholder="密码"></div>
+        </div>
+        <div class="field">
+          <label>加密方式</label>
+          <select id="qrEnc"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">无密码</option></select>
+        </div>
+      </div>
+
+      <div id="qrVcardWrap" hidden>
+        <div class="grid2 tight">
+          <div class="field"><label>姓名</label><input type="text" id="qrVName"></div>
+          <div class="field"><label>电话</label><input type="text" id="qrVTel"></div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field"><label>单位</label><input type="text" id="qrVOrg"></div>
+          <div class="field"><label>邮箱</label><input type="text" id="qrVEmail"></div>
+        </div>
+      </div>
+
+      <div id="qrSmsWrap" hidden>
+        <div class="grid2 tight">
+          <div class="field"><label>对方号码</label><input type="text" id="qrSmsTo"></div>
+          <div class="field"><label>短信内容</label><input type="text" id="qrSmsBody"></div>
+        </div>
+      </div>
+
+      <div id="qrTelWrap" hidden class="field">
+        <label>电话号码</label><input type="text" id="qrTelNum">
+      </div>
+
+      <div id="qrMailWrap" hidden>
+        <div class="grid2 tight">
+          <div class="field"><label>收件人</label><input type="text" id="qrMailTo"></div>
+          <div class="field"><label>主题</label><input type="text" id="qrMailSub"></div>
+        </div>
+      </div>
+
+      <hr class="sep">
+      <div class="grid2 tight">
+        <div class="field">
+          <label>容错级别</label>
+          <select id="qrLevel">
+            <option value="L">L（7%，最不抗损）</option>
+            <option value="M" selected>M（15%，通用）</option>
+            <option value="Q">Q（25%）</option>
+            <option value="H">H（30%，最抗损）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>导出尺寸（像素）</label>
+          <input type="number" id="qrSize" value="600" min="100" max="4000" step="50">
+        </div>
+      </div>
+      <div class="grid2 tight">
+        <div class="field"><label>前景色</label><input type="color" id="qrFg" value="#000000"></div>
+        <div class="field"><label>背景色</label><input type="color" id="qrBg" value="#ffffff"></div>
+      </div>
+      <div class="field">
+        <label>留白（模块数）</label>
+        <input type="number" id="qrMargin" value="4" min="0" max="20">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>预览</h3>
+      <div class="qrbox"><canvas id="qrCanvas"></canvas></div>
+      <div class="muted mt8" id="qrInfo"></div>
+      <div class="row mt12">
+        <button class="primary" id="qrMake">生成二维码</button>
+        <button id="qrPng">下载 PNG</button>
+        <button id="qrSvg">下载 SVG</button>
+      </div>
+      <div class="muted mt8">所有生成都在本机完成，内容不会上传。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 文件管理 ==================== -->
+<section class="panel" id="panel-files">
+  <div class="subtabs" id="fileSubtabs">
+    <button class="subtab active" data-sub="file-rename">批量重命名</button>
+    <button class="subtab" data-sub="file-organize">按类型归档</button>
+    <button class="subtab" data-sub="file-dup">重复文件查找</button>
+  </div>
+
+  <!-- 重命名 -->
+  <div class="subpanel active" id="sub-file-rename">
+    <div class="card">
+      <h3>选择要整理的文件夹</h3>
+      <p class="muted">
+        浏览器会弹出目录选择框，请选中你要批量改名的文件夹并授权。<br>
+        <b>安全机制：</b>先预览新文件名，确认无误后再执行；支持「撤销上次重命名」。
+      </p>
+      <div class="row">
+        <button class="primary" id="rnPick">选择文件夹</button>
+        <span class="muted" id="rnDirName">尚未选择</span>
+      </div>
+      <div class="muted mt8" id="rnSupport"></div>
+    </div>
+
+    <div class="card mt16">
+      <h3>重命名规则</h3>
+      <div class="grid2 tight">
+        <div class="field">
+          <label>模式</label>
+          <select id="rnMode">
+            <option value="replace">查找并替换</option>
+            <option value="prefix">加前缀</option>
+            <option value="suffix">加后缀（扩展名前）</option>
+            <option value="serial">重命名为序号</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>只处理这些扩展名（留空=全部）</label>
+          <input type="text" id="rnExts" placeholder="如 jpg,png,pdf">
+        </div>
+      </div>
+
+      <div id="rnReplace" class="grid2 tight">
+        <div class="field"><label>查找</label><input type="text" id="rnFind" placeholder="要替换掉的内容"></div>
+        <div class="field"><label>替换为</label><input type="text" id="rnRepl" placeholder="留空则删除"></div>
+      </div>
+      <div id="rnPrefix" class="field" hidden><label>前缀</label><input type="text" id="rnPrefixVal" placeholder="如 2026秋_"></div>
+      <div id="rnSuffix" class="field" hidden><label>后缀</label><input type="text" id="rnSuffixVal" placeholder="如 _已归档"></div>
+      <div id="rnSerial" hidden>
+        <div class="grid2 tight">
+          <div class="field"><label>文件名模板</label><input type="text" id="rnSerialTpl" value="图片_{n}"></div>
+          <div class="field"><label>起始序号</label><input type="number" id="rnSerialStart" value="1" min="0"></div>
+        </div>
+        <div class="grid2 tight">
+          <div class="field"><label>序号位数（补零）</label><input type="number" id="rnSerialPad" value="2" min="1" max="6"></div>
+          <div class="field"><label>说明</label><input type="text" value="{n} 会被替换成序号" disabled></div>
+        </div>
+      </div>
+
+      <div class="row mt12">
+        <button id="rnPreview" class="primary">预览新文件名</button>
+        <button id="rnApply" disabled>确认执行重命名</button>
+        <button id="rnUndo" class="ghost" disabled>撤销上次重命名</button>
+      </div>
+      <div class="muted mt8">重命名只改文件名，不动文件内容。默认不进入子文件夹。</div>
+      <div class="table-wrap mt12">
+        <table class="preview-table" id="rnTable">
+          <thead><tr><th>原文件名</th><th>新文件名</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 按类型归档 -->
+  <div class="subpanel" id="sub-file-organize">
+    <div class="card">
+      <h3>选择要整理的文件夹</h3>
+      <p class="muted">
+        会把文件按类型移动到你指定名称的子文件夹里。<br>
+        <b>安全机制：</b>先预览移动计划，确认后才执行；支持「撤销上次归档」。
+      </p>
+      <div class="row">
+        <button class="primary" id="ogPick">选择文件夹</button>
+        <span class="muted" id="ogDirName">尚未选择</span>
+      </div>
+      <div class="muted mt8" id="ogSupport"></div>
+    </div>
+
+    <div class="card mt16">
+      <h3>归档规则</h3>
+      <div class="field">
+        <label>规则模式</label>
+        <select id="ogMode">
+          <option value="auto">自动分类（按常见类型分组）</option>
+          <option value="custom">自定义规则</option>
+        </select>
+      </div>
+      <div class="field" id="ogCustomWrap" hidden>
+        <label>自定义规则（每行一条：扩展名 → 文件夹名）</label>
+        <textarea id="ogCustom" rows="6" placeholder="jpg,png,gif → 图片
+doc,docx,pdf → 文档
+mp4,mov → 视频"></textarea>
+      </div>
+      <label class="check"><input type="checkbox" id="ogKeepUnmatched" checked> 不匹配的文件保持原地不动</label>
+
+      <div class="row mt12">
+        <button id="ogPreview" class="primary">预览归档计划</button>
+        <button id="ogApply" disabled>确认执行归档</button>
+        <button id="ogUndo" class="ghost" disabled>撤销上次归档</button>
+      </div>
+      <div class="table-wrap mt12">
+        <table class="preview-table" id="ogTable">
+          <thead><tr><th>原文件</th><th>移动到</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重复文件查找 -->
+  <div class="subpanel" id="sub-file-dup">
+    <div class="card">
+      <h3>选择要检查的文件夹</h3>
+      <p class="muted">
+        按「文件大小 + 内容指纹」找出内容完全相同的文件。默认<b>只扫描、只报告</b>，不会动任何文件。<br>
+        确认结果后，可以把重复项<b>移动</b>到一个子文件夹（可撤销），而不是直接删除。
+      </p>
+      <div class="row">
+        <button class="primary" id="dpPick">选择文件夹</button>
+        <span class="muted" id="dpDirName">尚未选择</span>
+      </div>
+      <div class="row mt8">
+        <label class="check"><input type="checkbox" id="dpRecursive"> 包含子文件夹</label>
+        <label class="check"><input type="checkbox" id="dpSkipSmall" checked> 跳过 1KB 以下的小文件</label>
+      </div>
+      <div class="muted mt8" id="dpSupport"></div>
+    </div>
+
+    <div class="card mt16">
+      <div class="row space-between">
+        <h3>扫描结果 <span class="muted" id="dpStat"></span></h3>
+        <div class="row">
+          <button class="primary" id="dpScan">开始扫描</button>
+          <button id="dpMove" disabled>移动重复项</button>
+          <button class="ghost" id="dpUndo" disabled>撤销上次移动</button>
+        </div>
+      </div>
+      <div id="dpResult" class="mt12 muted">还没有扫描。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 随机工具 ==================== -->
+<section class="panel" id="panel-random">
+  <div class="grid2">
+    <div class="card">
+      <h3>名单</h3>
+      <div class="field">
+        <label>每行一个名字</label>
+        <textarea id="rdNames" rows="12" placeholder="张三&#10;李四&#10;王五"></textarea>
+      </div>
+      <div class="row">
+        <button class="ghost" id="rdLoad">从文件载入</button>
+        <input type="file" id="rdFile" accept=".txt,.csv" hidden>
+        <button class="ghost" id="rdClear">清空</button>
+        <span class="muted" id="rdCount">0 人</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>随机点名 / 抽奖</h3>
+      <div class="grid2 tight">
+        <div class="field"><label>每次抽取人数</label><input type="number" id="rdPickN" value="1" min="1"></div>
+        <div class="field"><label>抽取方式</label>
+          <select id="rdPickMode">
+            <option value="unique">不重复抽取（抽过的不再抽）</option>
+            <option value="all">每次都从全部人里抽</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button class="primary" id="rdDraw">开始抽</button>
+        <button class="ghost" id="rdResetPool">重置已抽名单</button>
+      </div>
+      <div class="rd-result" id="rdResult">—</div>
+      <div class="muted" id="rdPool"></div>
+
+      <hr class="sep">
+      <h3>随机分组</h3>
+      <div class="grid2 tight">
+        <div class="field">
+          <label>分组方式</label>
+          <select id="rdGroupMode">
+            <option value="byCount">按组数</option>
+            <option value="bySize">按每组人数</option>
+          </select>
+        </div>
+        <div class="field"><label>数值</label><input type="number" id="rdGroupVal" value="4" min="1"></div>
+      </div>
+      <div class="row">
+        <button class="primary" id="rdGroup">开始分组</button>
+        <button class="ghost" id="rdGroupCopy">复制结果</button>
+      </div>
+      <div id="rdGroupOut" class="muted">还没有分组。</div>
+
+      <hr class="sep">
+      <h3>随机数 / 排序</h3>
+      <div class="grid2 tight">
+        <div class="field"><label>最小值</label><input type="number" id="rdMin" value="1"></div>
+        <div class="field"><label>最大值</label><input type="number" id="rdMax" value="100"></div>
+      </div>
+      <div class="row">
+        <button id="rdNum">生成随机数</button>
+        <button id="rdShuffleNames">打乱名单顺序</button>
+      </div>
+      <div class="rd-result" id="rdNumOut">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 图像增强（v3 新增：EXIF / Logo 水印 / 打码 / 取色 / ICO / Base64） ==================== -->
+<section class="panel" id="panel-imagepro">
+  <div class="subtabs" id="imgpSubtabs">
+    <button class="subtab active" data-sub="imgp-exif">EXIF 与隐私</button>
+    <button class="subtab" data-sub="imgp-logo">Logo 水印</button>
+    <button class="subtab" data-sub="imgp-mosaic">马赛克打码</button>
+    <button class="subtab" data-sub="imgp-color">主色提取</button>
+    <button class="subtab" data-sub="imgp-ico">ICO 图标</button>
+    <button class="subtab" data-sub="imgp-b64">Base64 互转</button>
+  </div>
+
+  <!-- EXIF -->
+  <div class="subpanel active" id="sub-imgp-exif">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择图片</h3>
+        <div class="drop" id="exifDrop"><div class="drop-icon"></div><div>点击或拖入 JPG / PNG / HEIC</div><div class="muted mt8">只在本机解析，不上传</div></div>
+        <input type="file" id="exifInput" accept="image/*" hidden>
+        <div class="filelist" id="exifList"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>元数据与导出</h3>
+        <div class="hint"><span data-icon="info"></span><div>相机型号、GPS、拍摄时间、软件名都可能泄露位置与设备。导出"清洗版"会重新编码并丢掉全部 EXIF。</div></div>
+        <div class="row mt12">
+          <button class="primary" id="exifClean" disabled><span style="display:inline-flex;vertical-align:-3px" data-icon="lock"></span> 导出清洗版</button>
+          <button id="exifCopy" disabled>复制字段</button>
+        </div>
+        <div class="table-wrap mt12"><table class="preview-table"><tbody id="exifTable"><tr><td class="same">尚未选择图片</td></tr></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo 水印 -->
+  <div class="subpanel" id="sub-imgp-logo">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>底图与 Logo</h3>
+        <div class="drop" id="logoDrop"><div class="drop-icon"></div><div>点击或拖入底图</div></div>
+        <input type="file" id="logoImgInput" accept="image/*" hidden>
+        <div class="drop mt12" id="logoMarkDrop"><div class="drop-icon"></div><div>点击或拖入 Logo（PNG 透明最佳）</div></div>
+        <input type="file" id="logoMarkInput" accept="image/*" hidden>
+        <div class="filelist" id="logoFiles"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>水印参数</h3>
+        <div class="field">
+          <label>位置</label>
+          <select id="logoPos">
+            <option value="br" selected>右下角</option>
+            <option value="bl">左下角</option>
+            <option value="tr">右上角</option>
+            <option value="tl">左上角</option>
+            <option value="c">居中</option>
+            <option value="tile">平铺</option>
+          </select>
+        </div>
+        <div class="field"><label>大小（占底图宽度 %）</label><input type="range" id="logoScale" min="4" max="60" step="1" value="18"></div>
+        <div class="field"><label>不透明度</label><input type="range" id="logoOpacity" min="5" max="100" step="1" value="80"></div>
+        <div class="field"><label>边距（px）</label><input type="number" id="logoMargin" value="24" min="0" max="400"></div>
+        <div class="row mt8">
+          <button class="primary" id="logoRun" disabled>生成水印图</button>
+          <button id="logoReset">重置</button>
+        </div>
+        <div class="canvas-stage mt12"><canvas id="logoCanvas" width="10" height="10" hidden></canvas><div class="muted" id="logoHint">等待选择文件</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 马赛克 -->
+  <div class="subpanel" id="sub-imgp-mosaic">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择图片</h3>
+        <div class="drop" id="mosDrop"><div class="drop-icon"></div><div>点击或拖入图片</div></div>
+        <input type="file" id="mosInput" accept="image/*" hidden>
+        <div class="hint mt12"><span data-icon="info"></span><div>在右侧预览图上按住鼠标拖出矩形区域，可重复框选多块；点「撤销选区」删掉最后一块。</div></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>打码设置</h3>
+        <div class="field">
+          <label>方式</label>
+          <select id="mosMode">
+            <option value="pixel" selected>马赛克</option>
+            <option value="blur">模糊</option>
+            <option value="fill">纯色遮挡</option>
+          </select>
+        </div>
+        <div class="field"><label>强度 / 块大小</label><input type="range" id="mosSize" min="4" max="48" step="2" value="14"></div>
+        <div class="row">
+          <button id="mosUndo" disabled>撤销选区</button>
+          <button id="mosClear" disabled>清空选区</button>
+          <button class="primary" id="mosRun" disabled>应用并导出</button>
+        </div>
+        <div class="canvas-stage mt12 tall"><canvas id="mosCanvas" width="10" height="10" hidden></canvas><div class="muted" id="mosHint">等待选择文件</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主色 -->
+  <div class="subpanel" id="sub-imgp-color">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择图片</h3>
+        <div class="drop" id="colorDrop"><div class="drop-icon"></div><div>点击或拖入图片</div></div>
+        <input type="file" id="colorInput" accept="image/*" hidden>
+        <div class="field mt12"><label>提取数量</label>
+          <select id="colorCount"><option>6</option><option selected>8</option><option>12</option><option>16</option></select>
+        </div>
+        <button class="primary" id="colorRun" disabled>提取主色</button>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>色板</h3>
+        <div class="muted">点击色块复制 HEX；也显示图片整体平均色与明暗分布。</div>
+        <div class="swatches" id="colorSwatches"><div class="muted">尚未提取</div></div>
+        <div class="row mt16">
+          <button id="colorCopyCss" disabled>复制 CSS 变量</button>
+        </div>
+        <div class="canvas-stage mt12"><canvas id="colorCanvas" width="10" height="10" hidden></canvas><div class="muted" id="colorHint">等待选择文件</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ICO -->
+  <div class="subpanel" id="sub-imgp-ico">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择图片</h3>
+        <div class="drop" id="icoDrop"><div class="drop-icon"></div><div>点击或拖入正方形图片</div></div>
+        <input type="file" id="icoInput" accept="image/*" hidden>
+        <div class="filelist" id="icoList"></div>
+        <div class="hint warn mt12"><span data-icon="info"></span><div>生成的 .ico 内含 16/32/48/64/128/256 六种尺寸，可直接用于网站 favicon 或 Windows 快捷方式。</div></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>生成</h3>
+        <div class="row"><button class="primary" id="icoRun" disabled>生成 .ico</button><button id="icoPngs" disabled>另外导出 PNG 套图</button></div>
+        <div class="canvas-stage mt12"><div class="row" id="icoPreview" style="gap:12px;align-items:flex-end"><span class="muted">等待选择文件</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Base64 -->
+  <div class="subpanel" id="sub-imgp-b64">
+    <div class="grid2">
+      <div class="card">
+        <h3>图片 → Base64</h3>
+        <div class="drop" id="b64Drop"><div class="drop-icon"></div><div>点击或拖入图片</div></div>
+        <input type="file" id="b64Input" accept="image/*" hidden>
+        <div class="field mt12"><label>输出格式</label>
+          <select id="b64Format">
+            <option value="raw" selected>纯 Base64</option>
+            <option value="dataurl">data:image/…;base64,…</option>
+            <option value="css">CSS background</option>
+            <option value="html">HTML &lt;img&gt;</option>
+          </select>
+        </div>
+        <div class="row"><button id="b64Copy" disabled>复制结果</button><button id="b64Download" disabled>保存 .txt</button></div>
+        <textarea id="b64Out" rows="9" placeholder="结果会出现在这里" readonly></textarea>
+      </div>
+      <div class="card">
+        <h3>Base64 → 图片</h3>
+        <textarea id="b64In" rows="9" placeholder="粘贴 Base64 或 data:image/... 字符串"></textarea>
+        <div class="row mt8"><button class="primary" id="b64Decode">解析并预览</button><button id="b64Save" disabled>保存图片</button></div>
+        <div class="canvas-stage mt12"><img id="b64Preview" alt="" hidden style="max-width:100%;border-radius:10px"><div class="muted" id="b64Hint">等待粘贴</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 文档工坊（v3 新增：Markdown → HTML / docx） ==================== -->
+<section class="panel" id="panel-doc">
+  <div class="subtabs" id="docSubtabs">
+    <button class="subtab active" data-sub="doc-md">Markdown 工坊</button>
+    <button class="subtab" data-sub="doc-text2doc">文本转 Word</button>
+    <button class="subtab" data-sub="doc-html">HTML 提取</button>
+  </div>
+
+  <div class="subpanel active" id="sub-doc-md">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="row">
+        <button id="mdSample">载入示例</button>
+        <button id="mdClear">清空</button>
+      </div>
+      <div class="row">
+        <button id="mdCopyMd">复制 Markdown</button>
+        <button id="mdCopyHtml">复制 HTML</button>
+        <button id="mdExportHtml" class="primary">导出 HTML</button>
+        <button id="mdExportDocx">导出 Word (.docx)</button>
+      </div>
+    </div>
+    <div class="md-split">
+      <div>
+        <textarea id="mdIn" rows="24" placeholder="# 标题&#10;&#10;在这里写 Markdown，右侧实时预览…" style="min-height:520px;font-family:var(--mono);font-size:12.8px"></textarea>
+        <div class="muted mt8" id="mdStat">0 字 · 0 行 · 预计阅读 0 分钟</div>
+      </div>
+      <div class="md-preview" id="mdPreview"><p class="muted">预览区</p></div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-doc-text2doc">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>粘贴或导入文本</h3>
+        <textarea id="t2dIn" rows="16" placeholder="把要排版的文字粘进来。空行分段，# 开头视为标题。"></textarea>
+        <div class="row mt8">
+          <label class="check"><input type="checkbox" id="t2dTitle" checked>首行作为标题</label>
+          <label class="check"><input type="checkbox" id="t2dList">以 - / 1. 开头的行转列表</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>导出 Word</h3>
+        <div class="field"><label>字体</label>
+          <select id="t2dFont">
+            <option value="宋体" selected>宋体（正文）</option>
+            <option value="微软雅黑">微软雅黑</option>
+            <option value="仿宋">仿宋</option>
+            <option value="楷体">楷体</option>
+          </select>
+        </div>
+        <div class="field"><label>字号（pt）</label><input type="number" id="t2dSize" value="12" min="8" max="28"></div>
+        <div class="field"><label>行距</label>
+          <select id="t2dLine"><option value="1.5" selected>1.5 倍</option><option value="1">单倍</option><option value="2">2 倍</option></select>
+        </div>
+        <div class="row"><button class="primary" id="t2dRun">生成 .docx</button><button id="t2dPreviewBtn">预览段落</button></div>
+        <div class="preview-pre mt12" id="t2dPreview" style="max-height:200px">段落预览会显示在这里</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-doc-html">
+    <div class="grid2">
+      <div class="card">
+        <h3>HTML 源码</h3>
+        <textarea id="htmlIn" rows="16" placeholder="粘贴一段 HTML，提取纯文本 / Markdown / 表格"></textarea>
+        <div class="row mt8">
+          <button class="primary" id="htmlRun">提取</button>
+          <button id="htmlCopy">复制结果</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>输出</h3>
+        <div class="field"><label>格式</label>
+          <select id="htmlMode">
+            <option value="text" selected>纯文本</option>
+            <option value="md">Markdown</option>
+            <option value="links">所有链接</option>
+            <option value="tables">表格转 CSV</option>
+            <option value="images">图片地址</option>
+          </select>
+        </div>
+        <div class="preview-pre" id="htmlOut" style="max-height:340px">结果会显示在这里</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 表格数据（v3 新增：CSV / Excel / JSON / Markdown） ==================== -->
+<section class="panel" id="panel-sheet">
+  <div class="subtabs" id="sheetSubtabs">
+    <button class="subtab active" data-sub="sheet-edit">表格编辑</button>
+    <button class="subtab" data-sub="sheet-export">导出与转换</button>
+    <button class="subtab" data-sub="sheet-merge">多表合并</button>
+  </div>
+
+  <div class="subpanel active" id="sub-sheet-edit">
+    <div class="tool-grid">
+      <div class="card">
+        <h3><span class="step">1</span>导入</h3>
+        <div class="drop" id="sheetDrop"><div class="drop-icon"></div><div>点击或拖入 .csv / .tsv / .txt</div></div>
+        <input type="file" id="sheetInput" accept=".csv,.tsv,.txt,text/*" hidden>
+        <div class="field mt12"><label>分隔符</label>
+          <select id="sheetSep">
+            <option value="auto" selected>自动识别</option>
+            <option value=",">逗号 ,</option>
+            <option value="&#9;">制表符 Tab</option>
+            <option value=";">分号 ;</option>
+            <option value="|">竖线 |</option>
+          </select>
+        </div>
+        <div class="row"><label class="check"><input type="checkbox" id="sheetHeader" checked>首行是表头</label></div>
+        <div class="row mt8"><button id="sheetPasteBtn">从剪贴板粘贴</button><button id="sheetSample">载入示例</button></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>列操作</h3>
+        <div class="field"><label>筛选（包含文字，留空=全部）</label><input type="text" id="sheetFilter" placeholder="例如：华东"></div>
+        <div class="field"><label>排序列</label><select id="sheetSortCol"><option value="">不排序</option></select></div>
+        <div class="row">
+          <button id="sheetSortAsc">升序</button>
+          <button id="sheetSortDesc">降序</button>
+          <button id="sheetDedup">整行去重</button>
+          <button id="sheetTrim">去首尾空格</button>
+        </div>
+        <div class="row mt8"><button id="sheetClear" class="ghost">清空数据</button></div>
+        <div class="hint mt12"><span data-icon="info"></span><div>表格可直接双击单元格编辑，改完点导出即可。</div></div>
+      </div>
+    </div>
+    <div class="card mt16">
+      <h3><span class="step">3</span>数据表 <span class="muted" id="sheetInfo" style="font-weight:400;margin-left:8px">0 行 × 0 列</span></h3>
+      <div class="sheet-wrap"><table class="sheet" id="sheetTable"><tbody><tr><td class="same" style="padding:18px;color:var(--muted)">还没有数据：先导入 CSV 或粘贴内容</td></tr></tbody></table></div>
+    </div>
+    <div class="card mt16">
+      <h3><span class="step">4</span>列汇总</h3>
+      <div class="table-wrap"><table class="preview-table"><thead><tr><th>列</th><th>非空</th><th>数值数</th><th>求和</th><th>平均</th><th>最小</th><th>最大</th></tr></thead><tbody id="sheetStats"><tr><td colspan="7" class="same">暂无数据</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-sheet-export">
+    <div class="tool-grid">
+      <div class="card">
+        <h3>导出</h3>
+        <div class="muted">当前表格：<b id="sheetExpInfo">0 行 × 0 列</b></div>
+        <div class="btnrow mt12">
+          <button class="primary" id="sheetExpXlsx">Excel (.xlsx)</button>
+          <button id="sheetExpCsv">CSV</button>
+          <button id="sheetExpTsv">TSV</button>
+          <button id="sheetExpJson">JSON</button>
+          <button id="sheetExpMd">Markdown 表格</button>
+          <button id="sheetExpHtml">HTML 表格</button>
+          <button id="sheetExpSql">SQL INSERT</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>预览（当前格式）</h3>
+        <div class="field"><label>预览格式</label>
+          <select id="sheetPreviewMode">
+            <option value="csv" selected>CSV</option>
+            <option value="json">JSON</option>
+            <option value="md">Markdown</option>
+            <option value="sql">SQL</option>
+          </select>
+        </div>
+        <div class="preview-pre" id="sheetPreview" style="max-height:320px">还没有数据</div>
+        <div class="row mt8"><button id="sheetPreviewCopy">复制预览内容</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-sheet-merge">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择多个表格</h3>
+        <div class="drop" id="mergeDrop"><div class="drop-icon"></div><div>点击或拖入多个 CSV</div></div>
+        <input type="file" id="mergeInput" accept=".csv,.tsv,.txt,text/*" hidden multiple>
+        <div class="filelist" id="mergeList"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>合并方式</h3>
+        <div class="field"><label>策略</label>
+          <select id="mergeMode">
+            <option value="append" selected>纵向追加（表头对齐）</option>
+            <option value="union">纵向追加并取列并集</option>
+            <option value="dedup">追加后整行去重</option>
+          </select>
+        </div>
+        <div class="row"><button class="primary" id="mergeRun" disabled>合并</button><button id="mergeExport" disabled>导出 CSV</button></div>
+        <div class="muted mt8" id="mergeHint">选择文件后点「合并」</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 效率助手（v3 新增：密码 / 换算 / 日期 / 便签 / 校验） ==================== -->
+<section class="panel" id="panel-efficiency">
+  <div class="subtabs" id="effSubtabs">
+    <button class="subtab active" data-sub="eff-pw">密码生成</button>
+    <button class="subtab" data-sub="eff-unit">单位换算</button>
+    <button class="subtab" data-sub="eff-date">日期计算</button>
+    <button class="subtab" data-sub="eff-note">待办便签</button>
+    <button class="subtab" data-sub="eff-hash">文件校验</button>
+  </div>
+
+  <div class="subpanel active" id="sub-eff-pw">
+    <div class="grid2">
+      <div class="card">
+        <h3>参数</h3>
+        <div class="field"><label>长度 <b id="pwLenVal">16</b></label><input type="range" id="pwLen" min="6" max="64" step="1" value="16"></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="pwUpper" checked>大写 A-Z</label>
+          <label class="check"><input type="checkbox" id="pwLower" checked>小写 a-z</label>
+          <label class="check"><input type="checkbox" id="pwDigit" checked>数字 0-9</label>
+          <label class="check"><input type="checkbox" id="pwSymbol" checked>符号 !@#$</label>
+        </div>
+        <div class="row mt8">
+          <label class="check"><input type="checkbox" id="pwNoAmbig" checked>排除易混字符 0O1lI</label>
+        </div>
+        <div class="field mt12"><label>批量数量</label><input type="number" id="pwCount" value="5" min="1" max="50"></div>
+        <div class="row"><button class="primary" id="effPwRun">生成</button><button id="pwCopyAll">复制全部</button></div>
+      </div>
+      <div class="card">
+        <h3>结果</h3>
+        <div class="preview-pre" id="pwOut" style="max-height:300px">点「生成」试试</div>
+        <div class="set-usage mt12" id="pwStrength">—</div>
+        <div class="hint mt12"><span data-icon="lock"></span><div>所有随机数来自 Web Crypto（crypto.getRandomValues），不使用 Math.random。</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-eff-unit">
+    <div class="grid2">
+      <div class="card">
+        <h3>换算</h3>
+        <div class="field"><label>类别</label>
+          <select id="unitCat">
+            <option value="len">长度</option>
+            <option value="weight">重量</option>
+            <option value="area">面积</option>
+            <option value="volume">体积</option>
+            <option value="data">数据存储</option>
+            <option value="speed">速度</option>
+            <option value="temp">温度</option>
+            <option value="time">时间</option>
+          </select>
+        </div>
+        <div class="field"><label>数值</label><input type="text" id="unitVal" value="1"></div>
+        <div class="field"><label>从</label><select id="unitFrom"></select></div>
+        <div class="field"><label>到</label><select id="unitTo"></select></div>
+        <div class="row"><button class="primary" id="unitRun">换算</button><button id="unitSwap">交换</button></div>
+      </div>
+      <div class="card">
+        <h3>结果</h3>
+        <div class="rd-result" id="unitOut" style="font-size:20px">—</div>
+        <div class="preview-pre mt12" id="unitAll" style="max-height:260px">全部单位换算表会显示在这里</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-eff-date">
+    <div class="grid2">
+      <div class="card">
+        <h3>两个日期之间</h3>
+        <div class="field"><label>开始</label><input type="date" id="dateA"></div>
+        <div class="field"><label>结束</label><input type="date" id="dateB"></div>
+        <div class="row"><button class="primary" id="dateDiff">计算间隔</button></div>
+        <div class="preview-pre mt12" id="dateDiffOut" style="max-height:200px">—</div>
+      </div>
+      <div class="card">
+        <h3>日期推算</h3>
+        <div class="field"><label>基准日期</label><input type="date" id="dateBase"></div>
+        <div class="field"><label>加减天数（可为负）</label><input type="number" id="dateShift" value="30"></div>
+        <div class="row"><button id="dateAdd">计算日期</button><button id="dateWorkday">仅工作日</button><button id="dateAge">算年龄</button></div>
+        <div class="preview-pre mt12" id="dateShiftOut" style="max-height:240px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subpanel" id="sub-eff-note">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row">
+        <button class="primary" id="noteAdd">新建便签</button>
+        <button id="noteExport">导出全部</button>
+        <button id="noteClearDone">清除已完成</button>
+      </div>
+      <div class="muted" id="noteStat">0 条</div>
+    </div>
+    <div class="hint"><span data-icon="info"></span><div>便签保存在本机浏览器存储（userData），不联网，关掉再开还在。</div></div>
+    <div class="note-list" id="noteList"></div>
+  </div>
+
+  <div class="subpanel" id="sub-eff-hash">
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="step">1</span>选择文件</h3>
+        <div class="drop" id="hashDrop"><div class="drop-icon"></div><div>点击或拖入任意文件（可多个）</div></div>
+        <input type="file" id="hashInput" hidden multiple>
+        <div class="filelist" id="hashList"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span>校验值</h3>
+        <div class="field"><label>对比值（可选，粘贴官方 MD5/SHA256）</label><input type="text" id="hashExpect" placeholder="粘贴后自动比对"></div>
+        <div class="row"><button class="primary" id="hashRun" disabled>开始计算</button><button id="hashCopy" disabled>复制结果</button></div>
+        <div class="preview-pre mt12" id="hashOut" style="max-height:300px">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 设置（v3 重做） ==================== -->
+<section class="panel" id="panel-settings">
+  <div class="set-notice" id="setNotice" hidden>
+    现在是以浏览器页面方式打开：主题、强调色、缩放仍可用，但关闭行为、开机自启、托盘、转换参数、临时目录需要桌面版才生效。
+  </div>
+
+  <div class="set-shell">
+    <!-- 设置内导航 -->
+    <div class="set-nav" id="setNav">
+      <button class="active" data-pane="setp-look">外观</button>
+      <button data-pane="setp-window">窗口与托盘</button>
+      <button data-pane="setp-convert">转换</button>
+      <button data-pane="setp-storage">存储与维护</button>
+      <button data-pane="setp-keys">快捷键</button>
+      <button data-pane="setp-diag">诊断</button>
+    </div>
+
+    <div>
+      <!-- 外观 -->
+      <div class="set-pane active" id="setp-look">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="monitor"></span>主题</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>配色模式</b><span>「跟随系统」会随 Windows 深浅色自动切换</span></div>
+              <div class="set-ctl"><div class="set-seg" id="setTheme">
+                <button data-v="system" type="button">跟随系统</button>
+                <button data-v="light" type="button">浅色</button>
+                <button data-v="dark" type="button">深色</button>
+              </div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>强调色</b><span>影响导航高亮、主按钮、进度与选中态</span></div>
+              <div class="set-ctl"><div class="accent-dots" id="setAccent">
+                <button class="accent-dot" data-accent="ink" type="button" title="墨黑" style="background:#171714"></button>
+                <button class="accent-dot" data-accent="lime" type="button" title="柠檬" style="background:#ccf24d"></button>
+                <button class="accent-dot" data-accent="blue" type="button" title="钴蓝" style="background:#1f5df2"></button>
+                <button class="accent-dot" data-accent="violet" type="button" title="紫罗兰" style="background:#6d3af2"></button>
+                <button class="accent-dot" data-accent="amber" type="button" title="琥珀" style="background:#b45309"></button>
+              </div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>界面缩放</b><span>高分屏或觉得字小时可放大，仅影响显示</span></div>
+              <div class="set-ctl"><div class="set-seg" id="setZoom">
+                <button data-v="0.9" type="button">紧凑</button>
+                <button data-v="1" type="button">标准</button>
+                <button data-v="1.1" type="button">较大</button>
+                <button data-v="1.25" type="button">特大</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="layout"></span>阅读偏好</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>记住上次打开的页面</b><span>下次启动直接回到上次的工具</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setRemember"><i></i></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>首页卡片显示标签</b><span>在工具卡片上显示格式 / 特性小标签</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setChips" checked><i></i></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 窗口与托盘 -->
+      <div class="set-pane" id="setp-window">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="power"></span>关闭与最小化</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>点关闭按钮时</b><span>托盘模式：图标常驻右下角通知区域，双击可重新打开</span></div>
+              <div class="set-ctl"><div class="set-seg" id="setClose">
+                <button data-v="exit" type="button">直接退出</button>
+                <button data-v="minimize" type="button">最小化到任务栏</button>
+                <button data-v="tray" type="button">最小化到托盘</button>
+              </div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>托盘图标常驻</b><span>关闭主窗口后仍保留托盘图标，随时唤回</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setTrayAlways" checked><i></i></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>首次隐藏到托盘时提示</b><span>弹一个气泡说明程序还在后台运行</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setTrayHint" checked><i></i></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>立即隐藏到托盘</b><span>把当前窗口收进托盘，试一下效果</span></div>
+              <div class="set-ctl"><button class="mini" id="setHideNow" type="button">隐藏到托盘</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="clock"></span>启动</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>开机自启</b><span>登录 Windows 后自动在后台启动（不弹窗）</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setAutostart"><i></i></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>启动时隐藏到托盘</b><span>自启或手动启动时都不亮窗，需要时再从托盘唤出</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setStartHidden"><i></i></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 转换 -->
+      <div class="set-pane" id="setp-convert">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="sliders"></span>转换任务</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>同时转换的任务数</b><span>自动 = 按 CPU 核数决定；视频较多时建议 2-3</span></div>
+              <div class="set-ctl"><div class="set-range">
+                <input type="range" id="setConcurrency" min="0" max="8" step="1" value="0">
+                <b id="setConcurrencyVal">自动</b>
+              </div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>转换结果保留时长</b><span>超时后临时产物自动清理，需重新转换</span></div>
+              <div class="set-ctl"><select id="setTtl" style="width:150px">
+                <option value="10">10 分钟</option>
+                <option value="30">30 分钟（推荐）</option>
+                <option value="60">60 分钟</option>
+                <option value="180">3 小时</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>转换完成时发系统通知</b><span>任务跑完在右下角弹提醒</span></div>
+              <div class="set-ctl"><label class="switch"><input type="checkbox" id="setNotify"><i></i></label></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="zap"></span>引擎状态</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>FFmpeg / ImageMagick</b><span id="setEngineText">检测中…</span></div>
+              <div class="set-ctl"><button class="mini" id="setEngineProbe" type="button">重新探测</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>转换结果保存位置</b><span id="setDlPath">—</span></div>
+              <div class="set-ctl"><button class="mini" id="setOpenDl" type="button">打开下载文件夹</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 存储 -->
+      <div class="set-pane" id="setp-storage">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="hard-drive"></span>临时目录</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>占用空间</b><span id="setTempDir">—</span></div>
+              <div class="set-ctl"><span class="set-usage"><b id="setTempSize">…</b>
+                <button class="mini" id="setTempRefresh" type="button">刷新</button></span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>清理残留临时文件</b><span>清理崩溃残留与已过期产物，不影响正在跑的任务</span></div>
+              <div class="set-ctl"><button class="mini" id="setCleanup" type="button">立即清理</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>打开临时目录</b><span>想自己看看时用</span></div>
+              <div class="set-ctl"><button class="mini" id="setOpenTemp" type="button">打开</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="trash"></span>重置</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>重置界面偏好</b><span>清空主题、搜索记录、便签之外的本地偏好并刷新</span></div>
+              <div class="set-ctl"><button class="mini" id="setResetUi" type="button">重置界面</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>恢复全部默认设置</b><span>主题、托盘、并发、缩放等全部回到出厂状态</span></div>
+              <div class="set-ctl"><button class="mini" id="setResetAll" type="button">恢复默认</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 快捷键 -->
+      <div class="set-pane" id="setp-keys">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="terminal"></span>键盘快捷键</h3>
+          <div class="set-body">
+            <div class="set-row"><div class="set-label"><b>搜索工具 / 命令面板</b></div><div class="set-ctl"><kbd>Ctrl</kbd><kbd>K</kbd></div></div>
+            <div class="set-row"><div class="set-label"><b>聚焦首页搜索框</b></div><div class="set-ctl"><kbd>/</kbd></div></div>
+            <div class="set-row"><div class="set-label"><b>切换到第 1–9 个工具</b></div><div class="set-ctl"><kbd>Alt</kbd><kbd>1…9</kbd></div></div>
+            <div class="set-row"><div class="set-label"><b>打开设置</b></div><div class="set-ctl"><kbd>Ctrl</kbd><kbd>,</kbd></div></div>
+            <div class="set-row"><div class="set-label"><b>隐藏到托盘</b></div><div class="set-ctl"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></div></div>
+            <div class="set-row"><div class="set-label"><b>刷新界面</b></div><div class="set-ctl"><kbd>F5</kbd></div></div>
+          </div>
+        </div>
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="lock"></span>隐私</h3>
+          <div class="set-body">
+            <div class="set-priv"><span data-icon="lock"></span>
+              所有文件处理都在本机完成，不联网、不上传、无统计埋点。设置与便签只存在这台电脑的用户目录里。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 诊断 -->
+      <div class="set-pane" id="setp-diag">
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="info"></span>运行信息</h3>
+          <div class="set-body">
+            <dl class="set-kv" id="setDiagKv">
+              <dt>版本</dt><dd>—</dd>
+            </dl>
+            <div class="set-actions mt12">
+              <button class="mini" id="setCopyDiag" type="button">复制诊断信息</button>
+              <button class="mini" id="setOpenUserData" type="button">打开数据目录</button>
+              <button class="mini" id="setOpenSettings" type="button">打开设置文件</button>
+            </div>
+          </div>
+        </div>
+        <div class="set-card">
+          <h3><span class="set-ic" data-icon="zap"></span>自检</h3>
+          <div class="set-body">
+            <div class="set-row">
+              <div class="set-label"><b>功能自检页</b><span>逐项验证 PDF 渲染、OCR、引擎与安全策略，结果可复制</span></div>
+              <div class="set-ctl"><button class="mini" id="setSelftest" type="button">打开自检页</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>重新载入界面</b><span>改完设置或界面异常时刷新一次</span></div>
+              <div class="set-ctl"><button class="mini" id="setReload" type="button">重新载入</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 关于 ==================== -->
+﻿<!-- ==================== 关于 ==================== -->
+<section class="panel" id="panel-about">
+  <div class="about-hero">
+    <div class="eyebrow">关于 · 隐私 · 开源许可</div>
+    <h2>本地办公工具箱 <span class="mono" style="font-size:13px;color:var(--muted);font-weight:400" id="aboutVer">v3.0.0</span></h2>
+    <p>一个完全原创、纯本地运行的办公效率工具合集。转换、PDF、图像、音视频、文本、表格与文件整理全部在你自己的电脑里完成，一个字节都不上传，断网也能用。</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-tile"><b>不联网</b><span>所有处理都在本机浏览器内核里完成，不含任何远程请求、统计埋点或账号体系。</span></div>
+    <div class="about-tile"><b>不改原件</b><span>图片、PDF、音视频的结果都是新文件，原始文件保持原样。</span></div>
+    <div class="about-tile"><b>永久免费</b><span>没有激活码、没有会员、没有广告、没有使用次数限制。</span></div>
+  </div>
+
+  <div class="card mt16">
+    <h3><span class="set-ic" data-icon="list"></span>功能一览</h3>
+    <ul class="ticks">
+      <li><b>转换：</b>PDF→Word / 图片、扫描件 OCR、图片 20 种格式互转、视频 12 种容器互转、图片合成 PDF</li>
+      <li><b>PDF：</b>合并、拆分、水印、页码、页面管理、压缩、转图片、提取文字、N 合一拼版、骑马钉小册子、去空白页、夜间模式、书脊计算</li>
+      <li><b>图像：</b>批量压缩改尺寸、文字水印、Logo 水印、拼图、九宫格、居中裁剪、旋转翻转、EXIF 查看与清除、马赛克打码、主色提取、ICO 生成、Base64 互转</li>
+      <li><b>音视频：</b>视频压缩 / 合并 / 加水印 / 转 GIF / 抽封面帧，音频提取与转码</li>
+      <li><b>文本与文档：</b>去重排序、正则查找替换、编码转换、Markdown 工坊（导出 HTML / Word）、HTML 提取</li>
+      <li><b>数据：</b>CSV / TSV 表格编辑，导出 Excel(.xlsx) / JSON / Markdown / SQL，列汇总、去重、多表合并；JSON / YAML / XML 互转、时间戳、UUID、哈希、JWT</li>
+      <li><b>文件与效率：</b>批量重命名、按类型归档、重复文件查找、密码生成、单位换算、日期计算、待办便签、文件哈希校验、随机点名分组</li>
+    </ul>
+  </div>
+
+  <div class="card mt16">
+    <h3><span class="set-ic" data-icon="briefcase"></span>内置的开源组件</h3>
+    <ul class="ticks muted">
+      <li>pdf-lib（MIT）— 生成与修改 PDF</li>
+      <li>PDF.js（Apache-2.0）— 渲染 PDF、提取文字</li>
+      <li>JSZip（MIT）— 打包下载与 docx / xlsx 生成</li>
+      <li>qrcode-generator（MIT，Kazuhiko Arase）— 二维码矩阵生成</li>
+      <li>FFmpeg 8.1（LGPL-2.1）— 视频转码与封装</li>
+      <li>ImageMagick 7.1（ImageMagick License）— 图片格式转换</li>
+      <li>OpenH264（BSD-2，Cisco 专利授权）— H.264 编码</li>
+      <li>libheif（LGPL-3.0）— HEIC 解码</li>
+    </ul>
+    <p class="muted">这些组件均按其开源许可证原样分发，许可证文本见安装目录的 <code>docs/THIRD-PARTY-NOTICES.md</code> 与 <code>vendor/</code> 下的 LICENSE 文件。</p>
+  </div>
+</section>
+
+
+</main>
+  </div><!-- /.main-col -->
+</div><!-- /.app -->
+
+<!-- 命令面板（Ctrl K） -->
+<div class="cmdk" id="cmdk" aria-hidden="true">
+  <div class="cmdk-box">
+    <div class="cmdk-input">
+      <span data-icon="search"></span>
+      <input id="cmdkInput" type="text" placeholder="搜索工具、页面或设置项…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="libs/pdf-lib.min.js"></script>
+<script src="libs/jszip.min.js"></script>
+<script src="libs/pdf.min.js"></script>
+<script src="libs/qrcode.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/home.js"></script>
+<script src="js/images.js"></script>
+<script src="js/image-extra.js"></script>
+<script src="js/pdf-tools.js"></script>
+<script src="js/pdf-extra.js"></script>
+<script src="js/text-tools.js"></script>
+<script src="js/qrcode-tool.js"></script>
+<script src="js/rename.js"></script>
+<script src="js/file-organize.js"></script>
+<script src="js/random-tools.js"></script>
+<script src="js/convert-core.js"></script>
+<script src="js/convert-center.js"></script>
+<script src="js/pdf-pro.js"></script>
+<!-- 格式转换中心：错误文案映射必须先于界面脚本加载 -->
+<script src="js/format-error-map.js"></script>
+<script src="js/format-convert.js"></script>
+<!-- 开发者工具：核心算法必须先于界面脚本加载 -->
+<script src="js/dev-tools-core.js"></script>
+<script src="js/media-tools.js"></script>
+<script src="js/dev-tools-ui.js"></script>
+<!-- v3 新增工具面板 -->
+<script src="js/tool-imagepro.js"></script>
+<script src="js/tool-doc.js"></script>
+<script src="js/tool-sheet.js"></script>
+<script src="js/tool-efficiency.js"></script>
+<script src="js/settings.js"></script>
+<!-- 外壳交互：命令面板、快捷键、面包屑 -->
+<script src="js/ui-shell.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

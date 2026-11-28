@@ -1,0 +1,24 @@
+﻿# 构建产物
+dist/
+*.asar
+*.asar.bak-*
+*.7z
+*.exe
+*.zip
+!screenshots/*.png
+
+# 依赖与日志
+node_modules/
+*.log
+npm-debug.log*
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 运行时引擎（体积大，按 README 自行放置）
+resources/vendor/
+app/libs/tessdata/*.local

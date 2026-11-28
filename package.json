@@ -1,0 +1,14 @@
+﻿{
+  "name": "local-office-toolbox",
+  "productName": "本地办公工具箱",
+  "version": "3.0.0",
+  "description": "本地办公工具箱 v3 · 转换 / PDF / 图像 / 音视频 / 文本 / 表格 / 文件效率工具合集（纯本地运行，离线可用）",
+  "main": "main.js",
+  "author": "本地办公工具箱",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "type": "commonjs"
+}

@@ -1,0 +1,74 @@
+/* ============================================================
+   全局暗色主题同步（theme-dark.css）
+   ------------------------------------------------------------
+   html[data-theme="dark"] 时，把三个独立样式体系的 JS 渲染面板
+   （格式转换 fc-* / 开发者工具 dt-* / 万能转换中心 hx-*）的
+   变量统一映射到各自的官方暗色值。
+   选择器带 html[data-theme="dark"] 前缀，特异性高于面板内的
+   浅色默认值，因此无论面板内部状态如何都会被覆盖。
+   ============================================================ */
+
+/* ---------- 格式转换（fc-*） ---------- */
+html[data-theme="dark"] #fcRoot{
+  --fc-bg: #0e1117;
+  --fc-surface: #161a22;
+  --fc-surface-2: #1a1f29;
+  --fc-surface-3: #212734;
+  --fc-line: #262d3a;
+  --fc-line-strong: #333c4c;
+  --fc-text: #e8ecf2;
+  --fc-text-2: #a8b2c1;
+  --fc-text-3: #76808f;
+  --fc-inverse: #0e1117;
+  --fc-ok: #34d399; --fc-ok-weak: #0f2f24;
+  --fc-warn: #fbbf24; --fc-warn-weak: #322610;
+  --fc-err: #f87171; --fc-err-weak: #35181a;
+  --fc-info: #60a5fa; --fc-info-weak: #12233d;
+  --fc-shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --fc-shadow-2: 0 4px 14px rgba(0, 0, 0, .45);
+  --fc-shadow-3: 0 18px 44px rgba(0, 0, 0, .6);
+  background: var(--fc-bg);
+  color: var(--fc-text);
+}
+/* 面板外层容器在暗色下不再叠白底 */
+html[data-theme="dark"] #panel-format.fc-dark,
+html[data-theme="dark"] #panel-format{ background:transparent; }
+
+/* ---------- 开发者工具（dt-*） ---------- */
+html[data-theme="dark"] .tp-root{
+  --dt-bg: #0e1117;
+  --dt-surface: #161a22;
+  --dt-surface-2: #1a1f29;
+  --dt-surface-3: #212734;
+  --dt-line: #262d3a;
+  --dt-line-strong: #333c4c;
+  --dt-text: #e8ecf2;
+  --dt-text-2: #a8b2c1;
+  --dt-text-3: #76808f;
+  --dt-ok: #34d399; --dt-ok-weak: #0f2f24;
+  --dt-warn: #fbbf24; --dt-warn-weak: #322610;
+  --dt-err: #f87171; --dt-err-weak: #35181a;
+  --dt-accent: #7c8cf8; --dt-accent-weak: #1c2340; --dt-accent-line: #33407a;
+  --dt-shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --dt-shadow-2: 0 4px 14px rgba(0, 0, 0, .45);
+}
+html[data-theme="dark"] .tp-dark-panel{ background: #0e1117; }
+
+/* ---------- 万能转换中心（hx-*） ---------- */
+html[data-theme="dark"] #panel-convert{
+  --hx-bg: #0e1414;
+  --hx-ink: #e6efec;
+  --hx-text: #dbe4e2;
+  --hx-muted: #7c8a87;
+  --hx-teal: #35b5a5;
+  --hx-teal-2: #4cc2b2;
+  --hx-lime: #22301c;
+  --hx-line: #223330;
+  --hx-soft: #152019;
+  --hx-pill: #1a2b28;
+}
+html[data-theme="dark"] #panel-convert .hx-canvas{ background:var(--hx-bg); border-color:#1c2b28; }
+html[data-theme="dark"] #panel-convert .hx-chip{ background:#121d1b; border-color:#223330; color:#aebcb8; }
+html[data-theme="dark"] #panel-convert .hx-acc-btn:hover{ background:rgba(255,255,255,.05); }
+html[data-theme="dark"] #panel-convert .hx-row{ background:#121d1b !important; border-color:#223330 !important; }
+html[data-theme="dark"] #panel-convert .hx-note{ color:#aebcb8; }

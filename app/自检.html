@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地办公工具箱 · 万能转换中心 自检</title>
+<link rel="stylesheet" href="css/convert-center.css">
+<style>
+  body{margin:0;padding:28px 32px 200px;background:#f4f6fa;color:#1f2733;
+       font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px}
+  h1{font-size:20px;margin:0 0 6px}
+  .sub{color:#8b95a5;font-size:12.5px;margin-bottom:18px}
+  #summary{padding:14px 18px;border-radius:12px;background:#eef3fe;color:#1e40af;font-size:15px;font-weight:600;margin-bottom:18px}
+  #summary.done-ok{background:#e9f7ef;color:#0a6b47}
+  #summary.done-bad{background:#fdeeee;color:#a32020}
+  section{background:#fff;border:1px solid #e4e8ef;border-radius:12px;padding:14px 18px;margin-bottom:14px}
+  section h2{font-size:14px;margin:0 0 10px;color:#334155}
+  .row{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:13px;border-bottom:1px dashed #eef1f5}
+  .row:last-child{border-bottom:0}
+  .ok{color:#0f9d58;font-weight:700;width:52px;flex:0 0 auto}
+  .no{color:#b91c1c;font-weight:700;width:52px;flex:0 0 auto}
+  .info{color:#8b95a5;font-size:12px;margin-left:6px;word-break:break-all}
+  .nm{flex:0 0 auto}
+  #done{height:1px}
+</style>
+</head>
+<body>
+<h1>万能转换中心 · 本地自检</h1>
+<div class="sub">在真实浏览器里跑一遍转换引擎、图像算法、OCR 与界面全链路（打开工作台 → 选文件 → 转换 → 拿到结果文件）。结果同时输出到控制台（前缀 [SELFTEST]）。</div>
+<div id="summary">正在初始化…</div>
+<div id="log"></div>
+<div id="ccRoot"></div>
+<div id="done"></div>
+
+<script src="libs/pdf-lib.min.js"></script>
+<script src="libs/jszip.min.js"></script>
+<script src="libs/pdf.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/convert-core.js"></script>
+<script src="js/convert-center.js"></script>
+<script src="js/pdf-pro.js"></script>
+<script src="js/selftest.js"></script>
+</body>
+</html>

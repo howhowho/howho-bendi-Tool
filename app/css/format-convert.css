@@ -1,0 +1,511 @@
+/* ============================================================
+   格式转换中心 · 设计令牌与组件样式（css/format-convert.css）
+   ------------------------------------------------------------
+   设计系统说明（为什么这么定）：
+     · 间距一律取 4 的倍数，主节奏 8pt：8/16/24/32。这样多列布局在
+       不同缩放下都能对齐，不会出现 13px、17px 这种"看起来差一点"的缝。
+     · 圆角分三档：控件 8、卡片 12、浮层 16。层级越高圆角越大，
+       是当前主流 SaaS（Linear/Notion/Vercel）的共同做法。
+     · 颜色全部走 CSS 变量，且按语义命名（surface/line/text/accent），
+       组件里不出现任何硬编码色值 —— 换主题时只改变量。
+     · 三套强调色用 [data-accent] 切换，深色用 [data-theme="dark"]。
+       两者正交，可任意组合（4 主题 × 3 强调色 = 12 种观感）。
+
+   作用域：所有规则都限定在 #fcRoot 内，不污染工具箱既有样式。
+   ============================================================ */
+
+#fcRoot {
+  /* ---------- 中性色（浅色） ---------- */
+  --fc-bg: #f6f7f9;
+  --fc-surface: #ffffff;
+  --fc-surface-2: #fbfcfd;
+  --fc-surface-3: #f1f3f7;
+  --fc-line: #e5e8ee;
+  --fc-line-strong: #d5dae3;
+  --fc-text: #131720;
+  --fc-text-2: #4a5361;
+  --fc-text-3: #7b8595;
+  --fc-inverse: #ffffff;
+
+  /* ---------- 语义色 ---------- */
+  --fc-ok: #0f8a5f;
+  --fc-ok-weak: #e8f7f0;
+  --fc-warn: #b45309;
+  --fc-warn-weak: #fef6e7;
+  --fc-err: #c62f2f;
+  --fc-err-weak: #fdeeee;
+  --fc-info: #2563eb;
+  --fc-info-weak: #eef3fe;
+
+  /* ---------- 强调色（默认：靛蓝） ---------- */
+  --fc-accent: #3b5bdb;
+  --fc-accent-hover: #3450c6;
+  --fc-accent-weak: #eef1fd;
+  --fc-accent-line: #c9d3f8;
+  --fc-accent-ink: #ffffff;
+
+  /* ---------- 尺度 ---------- */
+  --fc-r-sm: 8px;
+  --fc-r-md: 12px;
+  --fc-r-lg: 16px;
+  --fc-r-pill: 999px;
+  --fc-s1: 4px;
+  --fc-s2: 8px;
+  --fc-s3: 12px;
+  --fc-s4: 16px;
+  --fc-s5: 24px;
+  --fc-s6: 32px;
+  --fc-s7: 48px;
+
+  --fc-shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
+  --fc-shadow-2: 0 4px 12px rgba(16, 24, 40, .08), 0 2px 4px rgba(16, 24, 40, .04);
+  --fc-shadow-3: 0 16px 40px rgba(16, 24, 40, .14), 0 4px 12px rgba(16, 24, 40, .06);
+
+  --fc-ease: cubic-bezier(.2, .8, .2, 1);
+  --fc-dur-1: 120ms;
+  --fc-dur-2: 200ms;
+  --fc-dur-3: 320ms;
+
+  --fc-font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --fc-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  font-family: var(--fc-font);
+  color: var(--fc-text);
+  background: var(--fc-bg);
+  border-radius: var(--fc-r-lg);
+  padding: var(--fc-s5);
+  margin-top: var(--fc-s4);
+  /* 主题切换时不要闪白：颜色过渡统一走 200ms */
+  transition: background var(--fc-dur-2) var(--fc-ease), color var(--fc-dur-2) var(--fc-ease);
+}
+
+/* ---------- 强调色方案 ---------- */
+#fcRoot[data-accent="indigo"] {
+  --fc-accent: #3b5bdb; --fc-accent-hover: #3450c6;
+  --fc-accent-weak: #eef1fd; --fc-accent-line: #c9d3f8;
+}
+#fcRoot[data-accent="teal"] {
+  --fc-accent: #0b7a6f; --fc-accent-hover: #096b61;
+  --fc-accent-weak: #e6f5f2; --fc-accent-line: #b9e3dc;
+}
+#fcRoot[data-accent="amber"] {
+  --fc-accent: #a35a00; --fc-accent-hover: #8c4d00;
+  --fc-accent-weak: #fdf2e3; --fc-accent-line: #f0d4a8;
+}
+
+/* ---------- 深色主题 ---------- */
+#fcRoot[data-theme="dark"] {
+  --fc-bg: #0e1117;
+  --fc-surface: #161a22;
+  --fc-surface-2: #1a1f29;
+  --fc-surface-3: #212734;
+  --fc-line: #262d3a;
+  --fc-line-strong: #333c4c;
+  --fc-text: #e8ecf2;
+  --fc-text-2: #a8b2c1;
+  --fc-text-3: #76808f;
+  --fc-inverse: #0e1117;
+
+  --fc-ok: #34d399; --fc-ok-weak: #0f2f24;
+  --fc-warn: #fbbf24; --fc-warn-weak: #322610;
+  --fc-err: #f87171; --fc-err-weak: #35181a;
+  --fc-info: #60a5fa; --fc-info-weak: #12233d;
+
+  --fc-shadow-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --fc-shadow-2: 0 4px 14px rgba(0, 0, 0, .45);
+  --fc-shadow-3: 0 18px 44px rgba(0, 0, 0, .6);
+}
+#fcRoot[data-theme="dark"][data-accent="indigo"] {
+  --fc-accent: #7c8cf8; --fc-accent-hover: #93a1fa;
+  --fc-accent-weak: #1c2340; --fc-accent-line: #33407a;
+  --fc-accent-ink: #0e1117;
+}
+#fcRoot[data-theme="dark"][data-accent="teal"] {
+  --fc-accent: #2dd4bf; --fc-accent-hover: #5eead4;
+  --fc-accent-weak: #10302d; --fc-accent-line: #1f5a53;
+  --fc-accent-ink: #0e1117;
+}
+#fcRoot[data-theme="dark"][data-accent="amber"] {
+  --fc-accent: #fbbf24; --fc-accent-hover: #fcd34d;
+  --fc-accent-weak: #33260c; --fc-accent-line: #6b5015;
+  --fc-accent-ink: #0e1117;
+}
+
+/* ============================================================
+   布局骨架
+   ============================================================ */
+#fcRoot * { box-sizing: border-box; }
+
+/* 图标默认尺寸。
+   为什么需要这条兜底：本模块的图标是内联 <svg>，SVG 在没有显式尺寸时
+   会按容器宽度铺满 —— 一个"保护隐私"小图标曾因此被渲染成 200px 的巨盾。
+   统一给 16px 基准，再由各组件按需覆盖（.fc-icon-btn svg、.fc-drop-icon svg…）。 */
+#fcRoot svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.fc-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--fc-s4); flex-wrap: wrap; margin-bottom: var(--fc-s5);
+}
+.fc-title { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+.fc-sub { margin: var(--fc-s1) 0 0; font-size: 13px; color: var(--fc-text-3); }
+.fc-tools { display: flex; align-items: center; gap: var(--fc-s2); flex-wrap: wrap; }
+
+/* 引擎状态胶囊 */
+.fc-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: var(--fc-r-pill);
+  font-size: 12px; border: 1px solid var(--fc-line);
+  background: var(--fc-surface); color: var(--fc-text-2);
+}
+.fc-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fc-text-3); }
+.fc-pill.ok { color: var(--fc-ok); border-color: var(--fc-accent-line); background: var(--fc-ok-weak); }
+.fc-pill.ok .dot { background: var(--fc-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fc-ok) 18%, transparent); }
+.fc-pill.bad { color: var(--fc-err); background: var(--fc-err-weak); }
+.fc-pill.bad .dot { background: var(--fc-err); }
+
+/* 分段控件（图片 / 视频） */
+.fc-seg {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--fc-surface-3); border-radius: var(--fc-r-pill);
+}
+.fc-seg button {
+  border: 0; background: transparent; color: var(--fc-text-2);
+  padding: 6px 16px; border-radius: var(--fc-r-pill); cursor: pointer;
+  font-size: 13px; font-family: inherit; font-weight: 500;
+  /* 不允许"图片"/"视频"被挤成两行：窄屏时宁可让工具栏整体换行 */
+  white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background var(--fc-dur-1) var(--fc-ease), color var(--fc-dur-1) var(--fc-ease);
+}
+.fc-seg button:hover { color: var(--fc-text); }
+.fc-seg button[aria-selected="true"] {
+  background: var(--fc-surface); color: var(--fc-accent);
+  font-weight: 600; box-shadow: var(--fc-shadow-1);
+}
+
+/* 图标按钮 */
+.fc-icon-btn {
+  width: 34px; height: 34px; display: inline-grid; place-items: center;
+  border-radius: var(--fc-r-sm); border: 1px solid var(--fc-line);
+  background: var(--fc-surface); color: var(--fc-text-2); cursor: pointer;
+  transition: all var(--fc-dur-1) var(--fc-ease);
+}
+.fc-icon-btn:hover { color: var(--fc-accent); border-color: var(--fc-accent-line); background: var(--fc-accent-weak); }
+.fc-icon-btn:active { transform: scale(.94); }
+.fc-icon-btn svg { width: 17px; height: 17px; }
+
+/* ============================================================
+   主体：左侧投放区 + 右侧设置区
+   ============================================================ */
+.fc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: var(--fc-s4);
+  align-items: start;
+}
+@media (max-width: 900px) { .fc-grid { grid-template-columns: 1fr; } }
+
+.fc-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-line);
+  border-radius: var(--fc-r-md);
+  box-shadow: var(--fc-shadow-1);
+  overflow: hidden;
+}
+.fc-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--fc-s2); padding: var(--fc-s3) var(--fc-s4);
+  border-bottom: 1px solid var(--fc-line);
+}
+.fc-card-title { font-size: 13px; font-weight: 600; color: var(--fc-text-2); letter-spacing: .01em; }
+.fc-card-body { padding: var(--fc-s4); }
+
+/* ---------- 投放区 ---------- */
+.fc-drop {
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--fc-s2);
+  min-height: 208px; padding: var(--fc-s5);
+  border: 1.5px dashed var(--fc-line-strong);
+  border-radius: var(--fc-r-md);
+  background: var(--fc-surface-2);
+  cursor: pointer; text-align: center;
+  transition: border-color var(--fc-dur-2) var(--fc-ease),
+              background var(--fc-dur-2) var(--fc-ease),
+              transform var(--fc-dur-2) var(--fc-ease);
+}
+.fc-drop:hover { border-color: var(--fc-accent-line); background: var(--fc-accent-weak); }
+.fc-drop:focus-visible { outline: 2px solid var(--fc-accent); outline-offset: 3px; }
+
+/* 拖拽悬停：边框变实线 + 背景染色 + 轻微上浮，给"松手就生效"的确定感 */
+.fc-drop.over {
+  border-style: solid; border-color: var(--fc-accent);
+  background: var(--fc-accent-weak);
+  transform: translateY(-2px);
+  box-shadow: var(--fc-shadow-2);
+}
+.fc-drop.over .fc-drop-icon { transform: translateY(-4px) scale(1.06); }
+.fc-drop-icon {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: var(--fc-r-md);
+  background: var(--fc-accent-weak); color: var(--fc-accent);
+  transition: transform var(--fc-dur-2) var(--fc-ease);
+}
+.fc-drop-icon svg { width: 24px; height: 24px; }
+.fc-drop-main { font-size: 14px; font-weight: 600; color: var(--fc-text); }
+.fc-drop-sub { font-size: 12px; color: var(--fc-text-3); line-height: 1.7; }
+.fc-drop kbd {
+  font-family: var(--fc-mono); font-size: 11px;
+  border: 1px solid var(--fc-line-strong); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 5px; color: var(--fc-text-2);
+  background: var(--fc-surface);
+}
+
+/* 文件列表 */
+.fc-files { margin-top: var(--fc-s3); display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.fc-file {
+  display: flex; align-items: center; gap: var(--fc-s2);
+  padding: 8px 10px; border: 1px solid var(--fc-line);
+  border-radius: var(--fc-r-sm); background: var(--fc-surface-2);
+  animation: fc-rise var(--fc-dur-2) var(--fc-ease) both;
+}
+@keyframes fc-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fc-file-badge {
+  flex: 0 0 auto; min-width: 40px; text-align: center;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 3px 5px; border-radius: 5px;
+  background: var(--fc-accent-weak); color: var(--fc-accent);
+}
+.fc-file-name { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-file-meta { font-size: 11px; color: var(--fc-text-3); flex: 0 0 auto; }
+.fc-file-x {
+  border: 0; background: transparent; color: var(--fc-text-3); cursor: pointer;
+  width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+}
+.fc-file-x:hover { background: var(--fc-err-weak); color: var(--fc-err); }
+
+/* ---------- 设置区 ---------- */
+.fc-field { margin-bottom: var(--fc-s4); }
+.fc-field:last-child { margin-bottom: 0; }
+.fc-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--fc-text-2); margin-bottom: 6px;
+  font-weight: 500;
+}
+.fc-label .hint { color: var(--fc-text-3); font-weight: 400; font-size: 11px; }
+
+.fc-select, .fc-input {
+  width: 100%; padding: 9px 11px;
+  border: 1px solid var(--fc-line-strong); border-radius: var(--fc-r-sm);
+  background: var(--fc-surface); color: var(--fc-text);
+  font-size: 13px; font-family: inherit;
+  transition: border-color var(--fc-dur-1) var(--fc-ease), box-shadow var(--fc-dur-1) var(--fc-ease);
+  appearance: none;
+}
+.fc-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8595' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  padding-right: 30px;
+}
+.fc-select:focus, .fc-input:focus {
+  outline: none; border-color: var(--fc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fc-accent) 16%, transparent);
+}
+.fc-select:disabled, .fc-input:disabled { background: var(--fc-surface-3); color: var(--fc-text-3); }
+
+/* 格式网格选择器 */
+.fc-formats {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px; max-height: 208px; overflow: auto; padding: 2px;
+}
+.fc-fmt {
+  border: 1px solid var(--fc-line); background: var(--fc-surface-2);
+  color: var(--fc-text-2); border-radius: var(--fc-r-sm);
+  padding: 8px 4px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  text-align: center; font-family: inherit; line-height: 1.3;
+  transition: all var(--fc-dur-1) var(--fc-ease);
+  position: relative;
+}
+.fc-fmt small { display: block; font-size: 9.5px; font-weight: 400; color: var(--fc-text-3); margin-top: 1px; }
+.fc-fmt:hover:not(:disabled) { border-color: var(--fc-accent-line); color: var(--fc-accent); }
+.fc-fmt[aria-pressed="true"] {
+  border-color: var(--fc-accent); background: var(--fc-accent-weak);
+  color: var(--fc-accent); box-shadow: inset 0 0 0 1px var(--fc-accent);
+}
+.fc-fmt:disabled { opacity: .38; cursor: not-allowed; }
+.fc-fmt[data-risk="high"]::after {
+  content: ""; position: absolute; top: 5px; right: 5px;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--fc-warn);
+  opacity: .7;
+}
+
+/* 质量滑块 */
+.fc-range { display: flex; align-items: center; gap: var(--fc-s3); }
+.fc-range input[type="range"] {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 4px; border-radius: 999px; background: var(--fc-surface-3); cursor: pointer;
+}
+.fc-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--fc-accent); border: 2px solid var(--fc-surface);
+  box-shadow: var(--fc-shadow-1); cursor: grab;
+  transition: transform var(--fc-dur-1) var(--fc-ease);
+}
+.fc-range input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.15); }
+.fc-range-val {
+  font-family: var(--fc-mono); font-size: 12px; color: var(--fc-text-2);
+  min-width: 42px; text-align: right;
+}
+
+/* 开关 */
+.fc-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--fc-s2); padding: 4px 0; }
+.fc-switch-label { font-size: 12.5px; color: var(--fc-text-2); }
+.fc-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.fc-switch .track {
+  width: 38px; height: 22px; border-radius: 999px; background: var(--fc-surface-3);
+  border: 1px solid var(--fc-line-strong); position: relative; cursor: pointer;
+  transition: background var(--fc-dur-2) var(--fc-ease), border-color var(--fc-dur-2) var(--fc-ease);
+  flex: 0 0 auto;
+}
+.fc-switch .track::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--fc-surface);
+  box-shadow: var(--fc-shadow-1);
+  transition: transform var(--fc-dur-2) var(--fc-ease);
+}
+.fc-switch input:checked + .track { background: var(--fc-accent); border-color: var(--fc-accent); }
+.fc-switch input:checked + .track::after { transform: translateX(16px); }
+.fc-switch input:focus-visible + .track { box-shadow: 0 0 0 3px color-mix(in srgb, var(--fc-accent) 22%, transparent); }
+
+/* 主按钮 */
+.fc-primary {
+  width: 100%; padding: 11px 16px; border-radius: var(--fc-r-sm);
+  border: 1px solid var(--fc-accent); background: var(--fc-accent);
+  color: var(--fc-accent-ink); font-size: 13.5px; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background var(--fc-dur-1) var(--fc-ease), transform var(--fc-dur-1) var(--fc-ease),
+              box-shadow var(--fc-dur-1) var(--fc-ease);
+}
+.fc-primary:hover:not(:disabled) { background: var(--fc-accent-hover); box-shadow: var(--fc-shadow-2); }
+.fc-primary:active:not(:disabled) { transform: scale(.985); }
+.fc-primary:disabled { opacity: .5; cursor: not-allowed; }
+.fc-primary svg { width: 16px; height: 16px; }
+
+.fc-ghost {
+  padding: 7px 12px; border-radius: var(--fc-r-sm);
+  border: 1px solid var(--fc-line-strong); background: var(--fc-surface);
+  color: var(--fc-text-2); font-size: 12.5px; font-family: inherit; cursor: pointer;
+  transition: all var(--fc-dur-1) var(--fc-ease);
+}
+.fc-ghost:hover { border-color: var(--fc-accent-line); color: var(--fc-accent); background: var(--fc-accent-weak); }
+.fc-ghost:active { transform: scale(.97); }
+
+/* ============================================================
+   进度面板
+   ============================================================ */
+.fc-jobs { margin-top: var(--fc-s4); }
+.fc-job {
+  border: 1px solid var(--fc-line); border-radius: var(--fc-r-md);
+  background: var(--fc-surface); margin-bottom: var(--fc-s2);
+  overflow: hidden; transition: border-color var(--fc-dur-2) var(--fc-ease);
+}
+.fc-job[data-status="running"] { border-color: var(--fc-accent-line); }
+.fc-job[data-status="failed"] { border-color: color-mix(in srgb, var(--fc-err) 40%, var(--fc-line)); }
+.fc-job[data-status="done"] { border-color: color-mix(in srgb, var(--fc-ok) 35%, var(--fc-line)); }
+
+.fc-job-main { display: flex; align-items: center; gap: var(--fc-s3); padding: 12px var(--fc-s4); }
+.fc-job-info { flex: 1; min-width: 0; }
+.fc-job-name {
+  font-size: 13px; font-weight: 500; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.fc-job-sub { font-size: 11.5px; color: var(--fc-text-3); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* 进度条：轨道 + 填充 + 运行时的流动高光 */
+.fc-bar { height: 5px; background: var(--fc-surface-3); overflow: hidden; position: relative; }
+.fc-bar > i {
+  display: block; height: 100%; width: 0; border-radius: 0 999px 999px 0;
+  background: var(--fc-accent);
+  transition: width var(--fc-dur-3) var(--fc-ease);
+}
+.fc-job[data-status="running"] .fc-bar > i::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  animation: fc-sheen 1.6s linear infinite;
+}
+@keyframes fc-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.fc-job[data-status="done"] .fc-bar > i { background: var(--fc-ok); }
+.fc-job[data-status="failed"] .fc-bar > i { background: var(--fc-err); }
+.fc-job[data-status="cancelled"] .fc-bar > i { background: var(--fc-text-3); }
+
+/* 状态徽标 */
+.fc-status {
+  flex: 0 0 auto; font-size: 11px; padding: 3px 9px; border-radius: var(--fc-r-pill);
+  background: var(--fc-surface-3); color: var(--fc-text-2); font-weight: 500;
+}
+.fc-status.running { background: var(--fc-accent-weak); color: var(--fc-accent); }
+.fc-status.done { background: var(--fc-ok-weak); color: var(--fc-ok); }
+.fc-status.failed { background: var(--fc-err-weak); color: var(--fc-err); }
+
+/* 错误详情：给"可操作的修复建议"，不是错误码 */
+.fc-error {
+  padding: 10px var(--fc-s4) 12px; background: var(--fc-err-weak);
+  border-top: 1px solid color-mix(in srgb, var(--fc-err) 20%, transparent);
+  font-size: 12px; color: var(--fc-text); line-height: 1.65;
+}
+.fc-error b { color: var(--fc-err); }
+.fc-error ul { margin: 6px 0 0; padding-left: 18px; color: var(--fc-text-2); }
+.fc-error li { margin-bottom: 2px; }
+
+/* 空状态 */
+.fc-empty {
+  text-align: center; padding: var(--fc-s6) var(--fc-s4);
+  color: var(--fc-text-3); font-size: 12.5px;
+}
+.fc-empty svg { width: 30px; height: 30px; opacity: .45; margin-bottom: var(--fc-s2); }
+
+/* 统计条 */
+.fc-stats { display: flex; gap: var(--fc-s4); flex-wrap: wrap; font-size: 12px; color: var(--fc-text-3); }
+.fc-stats b { color: var(--fc-text); font-weight: 600; font-family: var(--fc-mono); }
+
+/* 提示条 */
+.fc-banner {
+  display: flex; gap: var(--fc-s2); align-items: flex-start;
+  padding: 10px 14px; border-radius: var(--fc-r-sm);
+  font-size: 12.5px; line-height: 1.6; margin-bottom: var(--fc-s4);
+  border: 1px solid var(--fc-line); background: var(--fc-surface-2); color: var(--fc-text-2);
+}
+.fc-banner.warn { background: var(--fc-warn-weak); border-color: color-mix(in srgb, var(--fc-warn) 30%, transparent); color: var(--fc-warn); }
+.fc-banner.err { background: var(--fc-err-weak); border-color: color-mix(in srgb, var(--fc-err) 30%, transparent); color: var(--fc-err); }
+.fc-banner svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; }
+
+/* 隐私说明条：图标 + 文案水平排列，不撑高卡片 */
+.fc-note {
+  margin-top: var(--fc-s3);
+  display: flex; align-items: flex-start; gap: 6px;
+  font-size: 11.5px; color: var(--fc-text-3); line-height: 1.6;
+}
+.fc-note svg { width: 14px; height: 14px; margin-top: 1px; }
+
+/* 深色主题时把"外层容器"也一起刷深，否则深色卡片会浮在浅色底上，
+   形成一圈刺眼的白框（这是深色模式最常见的不彻底问题）。
+   #panel-format 由 format-convert.js 在切换主题时打上 fc-dark 类。 */
+#panel-format.fc-dark {
+  background: #0e1117;
+  border-radius: var(--fc-r-lg);
+  min-height: 60vh;
+}
+
+/* 无障碍：尊重系统"减少动态效果" */
+@media (prefers-reduced-motion: reduce) {
+  #fcRoot *, #fcRoot *::after, #fcRoot *::before {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
